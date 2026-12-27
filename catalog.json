@@ -2,6 +2,13 @@
   "generated_by": "scripts/build_catalog.py",
   "items": [
     {
+      "name": "contrast-checker",
+      "kind": "artifact",
+      "path": "artifacts/contrast-checker.html",
+      "description": "WCAG contrast checker",
+      "install": "open artifacts/contrast-checker.html in a browser (single file, offline, no external requests)"
+    },
+    {
       "name": "no-nonsense-classifier",
       "kind": "artifact",
       "path": "artifacts/no-nonsense-classifier.html",
@@ -21,6 +28,13 @@
       "path": "connectors/github-pat",
       "description": "Connects an agent to the GitHub REST API (api.github.com only) with a fine-grained personal access token, for pushing branches and creating pull requests when no built-in GitHub connector is available.",
       "install": "copy connectors/github-pat/ to ~/workspace/custom-connectors/custom.github-pat/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
+      "name": "google-colab",
+      "kind": "connector",
+      "path": "connectors/google-colab",
+      "description": "Drive Google Colab from an agent: list/assign/execute/unassign runtimes (bin/tunnel.py) and call the hosted Colab MCP endpoint (bin/client.py, https://colaboratory.googleapis.com/mcp).",
+      "install": "copy connectors/google-colab/ to ~/workspace/custom-connectors/custom.google-colab/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
     },
     {
       "name": "android-llm-speedup",
@@ -175,6 +189,13 @@
       "path": "scripts/kanban.py",
       "description": "JSONL kanban helper: last line per id wins. Stdlib only.",
       "install": "run from a clone: python3 scripts/kanban.py --help"
+    },
+    {
+      "name": "resume-download",
+      "kind": "script",
+      "path": "scripts/termux/resume-download.zsh",
+      "description": "resume-download.zsh — generic multi-part resumable downloader (Termux/zsh).",
+      "install": "copy to the device and run: zsh resume-download.zsh --help"
     },
     {
       "name": "run-latest",
@@ -394,11 +415,25 @@
       "install": "copy templates/kanban-items.example.jsonl into your project and fill it in"
     },
     {
+      "name": "termux-gradle-build",
+      "kind": "template",
+      "path": "templates/termux-gradle-build.sh",
+      "description": "",
+      "install": "copy templates/termux-gradle-build.sh into your project and fill it in"
+    },
+    {
       "name": "termux-idempotent-installer",
       "kind": "template",
       "path": "templates/termux-idempotent-installer.zsh",
       "description": "termux-idempotent-installer.zsh — template for on-device (Termux/zsh)",
       "install": "copy templates/termux-idempotent-installer.zsh into your project and fill it in"
+    },
+    {
+      "name": "termux-setup-changelog",
+      "kind": "template",
+      "path": "templates/termux-setup-changelog.md",
+      "description": "Copy this file to wherever you track device setup (e.g. docs/termux-setup-changelog.md in your project) and append an entry whenever the Termux environment changes: Python/uv versions, Termux packages installed or removed, environment variables, shell config. Append-only, newest first. The point: when a script breaks months later, you can see what changed instead of re-deriving the environment by failure. Delete this banner and the example rows.",
+      "install": "copy templates/termux-setup-changelog.md into your project and fill it in"
     }
   ]
 }

@@ -1,0 +1,6 @@
+id: "custom.google-colab"
+title: "Google Colab"
+description: "Use Google Colab through its tunnel API and hosted MCP endpoint with a user-owned OAuth client: list/assign/execute/unassign runtimes and call Colab MCP tools."
+include_in_prompt: true
+require_auth: true
+aliases: ["Colab", "Google Colaboratory"]

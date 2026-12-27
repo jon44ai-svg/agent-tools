@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCAG contrast checker</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f7f7f5; --card:#fff; --text:#1a1a18; --muted:#5f5f59;
+          --border:#d8d7d0; --accent:#1d4ed8; --accent-text:#fff; --pass:#15803d; --pass-bg:#e7f6ec;
+          --fail:#b91c1c; --fail-bg:#fdecec; --input-bg:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171716; --card:#222221; --text:#f0f0ec; --muted:#a8a8a0;
+            --border:#3d3d3a; --accent:#3b82f6; --pass:#4ade80; --pass-bg:#14301d;
+            --fail:#f87171; --fail-bg:#3a1717; --input-bg:#1b1b1a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px 14px 48px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:12px;
+            padding:14px; margin-bottom:14px; }
+  .pair-inputs { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:end; }
+  @media (max-width:520px) { .pair-inputs { grid-template-columns:1fr; }
+    .swap-wrap { justify-self:center; } }
+  label.field { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .color-row { display:flex; gap:8px; align-items:stretch; }
+  .swatch { position:relative; flex:none; width:52px; min-height:44px; border-radius:10px;
+            border:1px solid var(--border); cursor:pointer; overflow:hidden; }
+  .swatch input[type="color"] { position:absolute; inset:-8px; width:calc(100% + 16px);
+            height:calc(100% + 16px); border:0; padding:0; cursor:pointer; background:none; }
+  input[type="text"] { flex:1; min-width:0; font:15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
+            padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+            background:var(--input-bg); color:var(--text); text-transform:lowercase; }
+  input[type="text"].invalid { border-color:var(--fail); outline:1px solid var(--fail); }
+  button { font:inherit; font-size:14px; padding:10px 14px; border-radius:10px; cursor:pointer;
+           border:1px solid var(--border); background:var(--card); color:var(--text); min-height:44px; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
+  button:focus-visible, input:focus-visible, .swatch:focus-within {
+           outline:2px solid var(--accent); outline-offset:2px; }
+  .swap-wrap button { border-radius:99px; width:44px; padding:10px 0; font-size:17px; }
+  .ratio-row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:baseline; margin:14px 0 8px; }
+  .ratio { font-size:34px; font-weight:750; letter-spacing:-.02em; }
+  .ratio-note { color:var(--muted); font-size:13px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
+  .chip { font-size:13px; font-weight:600; padding:5px 10px; border-radius:99px;
+          border:1px solid var(--border); }
+  .chip.pass { color:var(--pass); background:var(--pass-bg); border-color:var(--pass); }
+  .chip.fail { color:var(--fail); background:var(--fail-bg); border-color:var(--fail); }
+  .preview { border-radius:10px; border:1px solid var(--border); padding:16px; overflow-wrap:anywhere; }
+  .preview .normal { font-size:16px; margin:0 0 8px; }
+  .preview .large { font-size:24px; font-weight:700; margin:0 0 4px; }
+  .preview .small-bold { font-size:14px; font-weight:700; margin:0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  .row input[type="text"] { flex:1 1 180px; text-transform:none;
+            font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .spacer { flex:1; }
+  #status { font-size:13px; color:var(--pass); min-height:1.2em; margin:8px 0 0; }
+  ul.pairs { list-style:none; margin:0; padding:0; }
+  ul.pairs li { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;
+                padding:10px 4px; border-bottom:1px solid var(--border); }
+  ul.pairs li:last-child { border-bottom:none; }
+  .mini-swatches { display:inline-flex; flex:none; }
+  .mini { width:26px; height:26px; border:1px solid var(--border); }
+  .mini:first-child { border-radius:7px 0 0 7px; }
+  .mini:last-child { border-radius:0 7px 7px 0; border-left:0; }
+  .pair-name { flex:1 1 160px; min-width:0; overflow-wrap:anywhere; }
+  .pair-name .hexes { display:block; color:var(--muted); font-size:12.5px;
+            font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .pair-ratio { font-weight:700; font-variant-numeric:tabular-nums; }
+  .empty { color:var(--muted); font-size:14px; margin:4px 0; }
+  .hint { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WCAG contrast checker</h1>
+  <p class="sub">WCAG 2.x ratio, live as you type. Works offline, no network requests;
+     saved pairs stay in this browser. Same formula and thresholds as
+     <code>scripts/contrast.py</code> — copy the JSON and feed it to
+     <code>contrast.py --json</code>.</p>
+
+  <section aria-label="Check a color pair">
+    <div class="pair-inputs">
+      <div>
+        <label class="field" for="fgHex">Text (foreground)</label>
+        <div class="color-row">
+          <span class="swatch" id="fgSwatchWrap">
+            <input type="color" id="fgPicker" value="#1a1a18" aria-label="Pick text color">
+          </span>
+          <input type="text" id="fgHex" value="#1a1a18" spellcheck="false"
+                 autocomplete="off" aria-describedby="hexHint">
+        </div>
+      </div>
+      <div class="swap-wrap">
+        <button id="swapBtn" type="button" aria-label="Swap foreground and background"
+                title="Swap foreground and background">&#8646;</button>
+      </div>
+      <div>
+        <label class="field" for="bgHex">Background</label>
+        <div class="color-row">
+          <span class="swatch" id="bgSwatchWrap">
+            <input type="color" id="bgPicker" value="#ffffff" aria-label="Pick background color">
+          </span>
+          <input type="text" id="bgHex" value="#ffffff" spellcheck="false"
+                 autocomplete="off" aria-describedby="hexHint">
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="hexHint">Hex <code>#rgb</code> or <code>#rrggbb</code>, with or without <code>#</code>.</p>
+
+    <div class="ratio-row" aria-live="polite">
+      <span class="ratio" id="ratio">—</span>
+      <span class="ratio-note" id="ratioNote"></span>
+    </div>
+    <div class="chips" id="chips" aria-label="Pass or fail by level"></div>
+
+    <div class="preview" id="preview">
+      <p class="large">Large text, 24px bold</p>
+      <p class="normal">Normal text, 16px. The quick brown fox jumps over the lazy dog 0123456789.</p>
+      <p class="small-bold">Small bold text, 14px — counts as large at 14pt bold and up.</p>
+    </div>
+
+    <div class="row">
+      <label class="sr" for="pairName" hidden>Pair name (optional)</label>
+      <input type="text" id="pairName" placeholder="Pair name (optional, e.g. body text)"
+             autocomplete="off">
+      <button class="primary" id="addBtn" type="button">Add pair</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section aria-label="Saved pairs">
+    <div class="row" style="margin-top:0">
+      <b id="pairsTitle">Saved pairs (0)</b>
+      <span class="spacer"></span>
+      <button id="copyBtn" type="button">Copy JSON</button>
+      <button id="clearBtn" type="button">Clear</button>
+    </div>
+    <ul class="pairs" id="pairList"></ul>
+    <p class="empty" id="emptyNote">No pairs yet. Add the current pair above; the list
+       auto-saves in this browser.</p>
+    <p class="hint">Copied JSON is a list of <code>{"name", "fg", "bg"}</code> objects —
+       exactly what <code>scripts/contrast.py --json pairs.json</code> reads.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+// WCAG 2.x math, identical to scripts/contrast.py in this repo:
+// linearize sRGB (0.04045 / 12.92 / 0.055 / 1.055 ^ 2.4), luminance
+// 0.2126/0.7152/0.0722, ratio (lighter+0.05)/(darker+0.05).
+// Thresholds: AA normal 4.5, AA large 3.0, AAA normal 7.0, AAA large 4.5.
+// Black on white = 21:1. No APCA (restrictive license; see NOTICE.md).
+var THRESHOLDS = [
+  ["AA normal", 4.5], ["AA large", 3.0], ["AAA normal", 7.0], ["AAA large", 4.5]
+];
+var HEX_RE = /^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+var STORAGE_KEY = "contrast-checker-pairs-v1";
+
+function parseHex(color) {
+  if (typeof color !== "string" || !HEX_RE.test(color.trim())) return null;
+  var digits = color.trim().replace(/^#/, "").toLowerCase();
+  if (digits.length === 3) digits = digits.split("").map(function (c) { return c + c; }).join("");
+  return [0, 2, 4].map(function (i) { return parseInt(digits.slice(i, i + 2), 16); });
+}
+function normalizeHex(color) {
+  var rgb = parseHex(color);
+  if (!rgb) return null;
+  return "#" + rgb.map(function (c) { return c.toString(16).padStart(2, "0"); }).join("");
+}
+function linearize(channel) {
+  var srgb = channel / 255;
+  return srgb <= 0.04045 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+}
+function luminance(rgb) {
+  return 0.2126 * linearize(rgb[0]) + 0.7152 * linearize(rgb[1]) + 0.0722 * linearize(rgb[2]);
+}
+function contrastRatio(fgRgb, bgRgb) {
+  var a = luminance(fgRgb), b = luminance(bgRgb);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+var els = {};
+["fgHex", "bgHex", "fgPicker", "bgPicker", "fgSwatchWrap", "bgSwatchWrap", "swapBtn",
+ "ratio", "ratioNote", "chips", "preview", "pairName", "addBtn", "copyBtn", "clearBtn",
+ "pairList", "pairsTitle", "emptyNote", "status"].forEach(function (id) {
+  els[id] = document.getElementById(id);
+});
+
+function currentPair() {
+  var fg = normalizeHex(els.fgHex.value), bg = normalizeHex(els.bgHex.value);
+  return fg && bg ? { fg: fg, bg: bg } : null;
+}
+
+function render() {
+  var fgRgb = parseHex(els.fgHex.value), bgRgb = parseHex(els.bgHex.value);
+  els.fgHex.classList.toggle("invalid", !fgRgb);
+  els.bgHex.classList.toggle("invalid", !bgRgb);
+  els.fgHex.setAttribute("aria-invalid", String(!fgRgb));
+  els.bgHex.setAttribute("aria-invalid", String(!bgRgb));
+  if (fgRgb) { els.fgPicker.value = normalizeHex(els.fgHex.value);
+               els.fgSwatchWrap.style.background = els.fgPicker.value; }
+  if (bgRgb) { els.bgPicker.value = normalizeHex(els.bgHex.value);
+               els.bgSwatchWrap.style.background = els.bgPicker.value; }
+  els.chips.textContent = "";
+  if (!fgRgb || !bgRgb) {
+    els.ratio.textContent = "—";
+    els.ratioNote.textContent = "Enter two valid hex colors.";
+    return;
+  }
+  var ratio = contrastRatio(fgRgb, bgRgb);
+  els.ratio.textContent = ratio.toFixed(2) + ":1";
+  els.ratioNote.textContent = normalizeHex(els.fgHex.value) + " on " +
+    normalizeHex(els.bgHex.value);
+  THRESHOLDS.forEach(function (entry) {
+    var pass = ratio >= entry[1];
+    var chip = document.createElement("span");
+    chip.className = "chip " + (pass ? "pass" : "fail");
+    chip.textContent = entry[0] + " " + (pass ? "pass" : "fail") +
+      " (needs " + entry[1].toFixed(1) + ")";
+    els.chips.appendChild(chip);
+  });
+  els.preview.style.background = normalizeHex(els.bgHex.value);
+  els.preview.style.color = normalizeHex(els.fgHex.value);
+}
+
+function loadPairs() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (p) {
+      return p && normalizeHex(p.fg) && normalizeHex(p.bg);
+    }).map(function (p) {
+      return { name: typeof p.name === "string" && p.name ? p.name : null,
+               fg: normalizeHex(p.fg), bg: normalizeHex(p.bg) };
+    });
+  } catch (e) { return []; }
+}
+var pairs = loadPairs();
+
+function savePairs() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pairs)); } catch (e) { /* private mode */ }
+}
+
+function renderPairs() {
+  els.pairsTitle.textContent = "Saved pairs (" + pairs.length + ")";
+  els.emptyNote.style.display = pairs.length ? "none" : "";
+  els.pairList.textContent = "";
+  pairs.forEach(function (pair, index) {
+    var ratio = contrastRatio(parseHex(pair.fg), parseHex(pair.bg));
+    var li = document.createElement("li");
+
+    var sw = document.createElement("span");
+    sw.className = "mini-swatches";
+    sw.setAttribute("aria-hidden", "true");
+    [pair.fg, pair.bg].forEach(function (color) {
+      var m = document.createElement("span");
+      m.className = "mini"; m.style.background = color; sw.appendChild(m);
+    });
+    li.appendChild(sw);
+
+    var name = document.createElement("span");
+    name.className = "pair-name";
+    name.textContent = pair.name || (pair.fg + " on " + pair.bg);
+    var hexes = document.createElement("span");
+    hexes.className = "hexes";
+    hexes.textContent = pair.fg + " on " + pair.bg + " · AA " +
+      (ratio >= 4.5 ? "pass" : "fail") + " · AAA " + (ratio >= 7 ? "pass" : "fail");
+    name.appendChild(hexes);
+    li.appendChild(name);
+
+    var r = document.createElement("span");
+    r.className = "pair-ratio";
+    r.textContent = ratio.toFixed(2) + ":1";
+    li.appendChild(r);
+
+    var load = document.createElement("button");
+    load.type = "button"; load.textContent = "Load";
+    load.setAttribute("aria-label", "Load pair " + (pair.name || pair.fg + " on " + pair.bg));
+    load.addEventListener("click", function () {
+      els.fgHex.value = pair.fg; els.bgHex.value = pair.bg;
+      els.pairName.value = pair.name || ""; render();
+    });
+    li.appendChild(load);
+
+    var remove = document.createElement("button");
+    remove.type = "button"; remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove pair " + (pair.name || pair.fg + " on " + pair.bg));
+    remove.addEventListener("click", function () {
+      pairs.splice(index, 1); savePairs(); renderPairs();
+      setStatus("Pair removed.");
+    });
+    li.appendChild(remove);
+    els.pairList.appendChild(li);
+  });
+}
+
+function setStatus(text) { els.status.textContent = text; }
+
+els.fgHex.addEventListener("input", render);
+els.bgHex.addEventListener("input", render);
+els.fgPicker.addEventListener("input", function () { els.fgHex.value = els.fgPicker.value; render(); });
+els.bgPicker.addEventListener("input", function () { els.bgHex.value = els.bgPicker.value; render(); });
+els.swapBtn.addEventListener("click", function () {
+  var tmp = els.fgHex.value; els.fgHex.value = els.bgHex.value; els.bgHex.value = tmp; render();
+});
+els.addBtn.addEventListener("click", function () {
+  var pair = currentPair();
+  if (!pair) { setStatus("Fix the hex colors first — both must be valid."); return; }
+  var name = els.pairName.value.trim();
+  pairs.push({ name: name || null, fg: pair.fg, bg: pair.bg });
+  savePairs(); renderPairs();
+  setStatus("Added " + (name || pair.fg + " on " + pair.bg) + ".");
+});
+els.clearBtn.addEventListener("click", function () {
+  pairs = []; savePairs(); renderPairs(); setStatus("Saved pairs cleared.");
+});
+els.copyBtn.addEventListener("click", function () {
+  var list = pairs.length ? pairs : (currentPair() ? [Object.assign(
+    { name: els.pairName.value.trim() || null }, currentPair())] : []);
+  if (!list.length) { setStatus("Nothing to copy yet."); return; }
+  var text = JSON.stringify(list, null, 2);
+  function done() { setStatus("Copied " + list.length + " pair(s) as JSON."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* clipboard unavailable */ }
+  document.body.removeChild(ta);
+}
+
+render();
+renderPairs();
+</script>
+</body>
+</html>

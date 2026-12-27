@@ -5,6 +5,25 @@ no fonts, no analytics), works offline by opening the file in a browser, and
 keeps its data in the browser's `localStorage`. Safe to share as a file
 attachment or commit to a repo.
 
+| Artifact | What |
+|---|---|
+| [contrast-checker.html](contrast-checker.html) | WCAG 2.x contrast checker: live ratio, AA/AAA pass/fail, saved pairs, JSON export for `scripts/contrast.py --json` |
+| [no-nonsense-classifier.html](no-nonsense-classifier.html) | Batch classification with pre-selected proposals, one-tap confirm, JSON export |
+
+## contrast-checker.html
+
+Check text/background color pairs against WCAG 2.x: type or pick hex
+colors, see the live ratio plus AA/AAA pass/fail for normal and large
+text, preview sample text at both sizes, swap fg/bg, and build a saved
+pair list (auto-saved in `localStorage`, light/dark follows the OS).
+
+**Copy JSON** exports the saved pairs as a list of
+`{"name", "fg", "bg"}` objects — the exact format
+`python3 scripts/contrast.py --json pairs.json` reads, so a palette
+checked in the browser can be gated in CI with the same numbers. The
+formula and thresholds match `scripts/contrast.py` (black on white =
+21:1). WCAG 2.x only; no APCA (restrictive license, see `NOTICE.md`).
+
 ## no-nonsense-classifier.html
 
 Fast human classification of many items — feature prioritization, triage,

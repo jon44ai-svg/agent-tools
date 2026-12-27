@@ -13,6 +13,8 @@ Run from a clone of this repo; every script's `--help` is authoritative.
 | [install.py](install.py) | Install skills/connectors into muse / claude-code / generic harnesses; dry-run by default, never overwrites without `--force` | `python3 scripts/install.py --harness muse --skills all` |
 | [validate_repo.py](validate_repo.py) | Repo consistency: internal links, skill frontmatter, artifact offline check, catalog freshness, README skill counts | `python3 scripts/validate_repo.py` |
 | [termux/run-latest.zsh](termux/run-latest.zsh) | Termux: run newest `*<pattern>*.zsh` from Downloads, logs split by `== N/M ==` step headers + summary | `zsh scripts/termux/run-latest.zsh step4` |
+| [termux/resume-download.zsh](termux/resume-download.zsh) | Generic multi-part resumable download: TSV manifest, smallest-part probe, per-part size+md5 gates, error-page detection, assembled sha256 gate | `zsh scripts/termux/resume-download.zsh parts.tsv out.tar <sha256>` |
+| [uv-audit.sh](uv-audit.sh) | Audit pinned requirements / current env via `uvx pip-audit` (uv has no built-in audit) | `sh scripts/uv-audit.sh 'requests==2.32.3'` |
 
 ## Copy-paste
 

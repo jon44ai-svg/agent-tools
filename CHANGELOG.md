@@ -7,6 +7,13 @@ change that makes them.
 
 ## Unreleased
 
+- `connectors/google-colab/`: tunnel API + hosted MCP client with
+  user-owned OAuth setup, scope minimization notes, google.com-domain
+  boundary guidance, failure modes, and verified dead routes. Generic
+  multi-part `scripts/termux/resume-download.zsh` (per-part md5 +
+  assembled sha256 gates, error-page detection), `scripts/uv-audit.sh`,
+  Termux Gradle-build + setup-changelog templates, offline WCAG
+  contrast-checker artifact, mocked connector-logic tests.
 - 11 more skills (20 total): benchmark-comparison-truth,
   ci-environment-parity, ephemeral-remote-compute,
   live-deploy-version-truth, long-job-heartbeat-checkpoint-logs,

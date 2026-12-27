@@ -55,6 +55,8 @@
   Install: copy connectors/github-lfs/ to ~/workspace/custom-connectors/custom.github-lfs/ (Muse) and register the credential via the secure connection flow; see connectors/README.md
 - [github-pat](connectors/github-pat): Connects an agent to the GitHub REST API (api.github.com only) with a fine-grained personal access token, for pushing branches and creating pull requests when no built-in GitHub connector is available.
   Install: copy connectors/github-pat/ to ~/workspace/custom-connectors/custom.github-pat/ (Muse) and register the credential via the secure connection flow; see connectors/README.md
+- [google-colab](connectors/google-colab): Drive Google Colab from an agent: list/assign/execute/unassign runtimes (bin/tunnel.py) and call the hosted Colab MCP endpoint (bin/client.py, https://colaboratory.googleapis.com/mcp).
+  Install: copy connectors/google-colab/ to ~/workspace/custom-connectors/custom.google-colab/ (Muse) and register the credential via the secure connection flow; see connectors/README.md
 
 ## scripts
 
@@ -68,6 +70,8 @@
   Install: run from a clone: python3 scripts/install.py --help
 - [kanban](scripts/kanban.py): JSONL kanban helper: last line per id wins. Stdlib only.
   Install: run from a clone: python3 scripts/kanban.py --help
+- [resume-download](scripts/termux/resume-download.zsh): resume-download.zsh — generic multi-part resumable downloader (Termux/zsh).
+  Install: copy to the device and run: zsh resume-download.zsh --help
 - [run-latest](scripts/termux/run-latest.zsh): run-latest.zsh — run the newest matching .zsh from Downloads (Termux),
   Install: copy to the device and run: zsh run-latest.zsh --help
 - [secret_scan](scripts/secret_scan.py): Scan files/directories for likely secrets. Stdlib only, no network.
@@ -133,10 +137,16 @@
   Install: copy templates/kanban-events.example.jsonl into your project and fill it in
 - [kanban-items.example](templates/kanban-items.example.jsonl): Example JSONL data (see docs/queue-and-kanban.md)
   Install: copy templates/kanban-items.example.jsonl into your project and fill it in
+- [termux-gradle-build](templates/termux-gradle-build.sh)
+  Install: copy templates/termux-gradle-build.sh into your project and fill it in
 - [termux-idempotent-installer](templates/termux-idempotent-installer.zsh): termux-idempotent-installer.zsh — template for on-device (Termux/zsh)
   Install: copy templates/termux-idempotent-installer.zsh into your project and fill it in
+- [termux-setup-changelog](templates/termux-setup-changelog.md): Copy this file to wherever you track device setup (e.g. docs/termux-setup-changelog.md in your project) and append an entry whenever the Termux environment changes: Python/uv versions, Termux packages installed or removed, environment variables, shell config. Append-only, newest first. The point: when a script breaks months later, you can see what changed instead of re-deriving the environment by failure. Delete this banner and the example rows.
+  Install: copy templates/termux-setup-changelog.md into your project and fill it in
 
 ## artifacts
 
+- [contrast-checker](artifacts/contrast-checker.html): WCAG contrast checker
+  Install: open artifacts/contrast-checker.html in a browser (single file, offline, no external requests)
 - [no-nonsense-classifier](artifacts/no-nonsense-classifier.html): No-nonsense classifier
   Install: open artifacts/no-nonsense-classifier.html in a browser (single file, offline, no external requests)
