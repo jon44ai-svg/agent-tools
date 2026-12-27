@@ -2,3 +2,15 @@ __pycache__/
 *.pyc
 .DS_Store
 .write-lock
+
+# Secrets and local state — never commit
+.env
+.env.*
+!.env.example
+history.json
+.kanban/
+
+# Build / packaging output
+dist/
+build/
+*.egg-info/

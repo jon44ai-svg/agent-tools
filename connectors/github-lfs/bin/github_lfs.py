@@ -17,7 +17,8 @@ except ImportError:  # general agent: fall back to GITHUB_TOKEN
 
 def _authorize(req):
     if add_surrogate_to_request is not None:
-        _authorize(req)
+        add_surrogate_to_request(req, "custom.github-lfs",
+                                 allowed_hosts=["github.com"])
     elif os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     else:

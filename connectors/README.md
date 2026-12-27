@@ -13,7 +13,7 @@ built-in integration. Two auth modes, same scripts:
 
 | Connector | What it does |
 |---|---|
-| [github-pat](github-pat/) | GitHub REST API: whoami, repo, create-pr, generic request; `push_branch.py` pushes a local branch via the Git Data API (SHA-exact, refuses non-fast-forward) when raw `git push` can't use the stored token |
+| [github-pat](github-pat/) | GitHub REST API: whoami, repo, create-pr, generic request; `push_branch.py` pushes a local branch via the Git Data API (SHA-exact, refuses non-fast-forward) when raw `git push` can't use the stored token; `github_release.py` creates a release and uploads assets (`--owner --repo --tag --name --notes-file --asset … [--draft]`), reading back before any retry and verifying asset digests reported by the API (Muse credential must also allow `uploads.github.com`, or use `GITHUB_TOKEN`) |
 | [github-lfs](github-lfs/) | Git LFS batch API upload + download-check; pre-signed hrefs get file bytes with no credential header |
 
 ## Rules that travel with these

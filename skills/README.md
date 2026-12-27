@@ -15,6 +15,17 @@ Reusable agent skills: short, trigger-first playbooks (`SKILL.md` with `name` + 
 | [software-project-delivery](software-project-delivery/SKILL.md) | Coding, migration, CI, and release work in a repository | End-to-end delivery: grill, parallel workstreams, estimation loop, enforced code disciplines, verified deploys |
 | [marketplace-haggle-ladder](marketplace-haggle-ladder/SKILL.md) | Buying used goods when the user pre-authorizes negotiation | Haggle autonomously inside a pre-approved price ladder with fallbacks; prove the send path before promising a time |
 | [skill-create](skill-create/SKILL.md) | Generating a skill from a repo / extracting patterns from git history | Measure conventions from commits, generate a guarded, validated `SKILL.md` (adapted from ECC) |
+| [benchmark-comparison-truth](benchmark-comparison-truth/SKILL.md) | Speed benchmarks, correctness comparisons vs a reference, perplexity/logit gates | Label every number with machine+threads, same-machine interleaved comparisons, gates set from the reference's own spread |
+| [ci-environment-parity](ci-environment-parity/SKILL.md) | CI fails but local passes; before pushing CI-sensitive changes | Pin versions to CI, reproduce under CI's exact versions, tarball exec-bit/repo-format losses |
+| [live-deploy-version-truth](live-deploy-version-truth/SKILL.md) | Shipping a PWA/web app or its localhost companion | "Done" = deployed + live version string verified; one version source, service-worker cache reality, companion sync |
+| [testing-vitest-e2e-perf](testing-vitest-e2e-perf/SKILL.md) | Adding/running unit, integration, e2e, perf, regression tests | Vitest-first layers, mock at the boundary, measured perf budgets, named regression test per bug |
+| [ui-color-audit](ui-color-audit/SKILL.md) | Building, restyling, or reviewing a UI's colors | Exact token pairs judged against WCAG 2 + APCA; MCP routes labelled unverified, local computation fallback |
+| [long-job-heartbeat-checkpoint-logs](long-job-heartbeat-checkpoint-logs/SKILL.md) | Any job that runs minutes on phone/browser | Timer-driven heartbeat, checkpoint + auto-resume, cancel semantics, log-export fallbacks that never fail silently |
+| [model-registry-engine-routing](model-registry-engine-routing/SKILL.md) | App routes model ids to multiple engines/backends | One registry as source of truth, explicit id→engine dispatch, unknown ids fail loud, catalog/license honesty |
+| [ephemeral-remote-compute](ephemeral-remote-compute/SKILL.md) | Colab/ephemeral notebook runtimes, expensive build caches, large artifacts | Checkpoint + prove resume, idempotent paste-in cells, hashed transfers, connect without widening credential access |
+| [repo-cloning](repo-cloning/SKILL.md) | Cloning a repository | Example agreement: gix, default branch only first, restore fetch refspec, fetch other branches later |
+| [termux-on-device-work](termux-on-device-work/SKILL.md) | Commands/scripts for Termux on an Android phone; on-device builds/benchmarks | Preflight the real device, budget memory, pin backends, verify artifacts, labelled handovers |
+| [termux-python-native-deps](termux-python-native-deps/SKILL.md) | Python ML/audio dependencies in Termux | No PyPI Android wheels: Termux packages + uv system-site venv, `--no-deps` one-by-one, stubbing, no phone source compiles |
 
 ## Install
 

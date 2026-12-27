@@ -30,7 +30,18 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("generic-secret-assignment", re.compile(
         r"(?i)\b(?:api[_-]?key|apikey|password|passwd|secret|access[_-]?token)"
         r"\s*[:=]\s*['\"][^'\"\s]{8,}['\"]")),
+    ("anthropic-api-key", re.compile(r"\bsk-ant-[A-Za-z0-9_\-]{20,}")),
     ("openai-style-key", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
+    ("google-api-key", re.compile(
+        r"\bAIza[0-9A-Za-z_\-]{35}(?![0-9A-Za-z_\-])")),
+    ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_\-]{20,}")),
+    ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}(?![A-Za-z0-9])")),
+    ("pypi-token", re.compile(r"\bpypi-AgEI[A-Za-z0-9_\-]{20,}")),
+    ("jwt", re.compile(
+        r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}"
+        r"\.[A-Za-z0-9_\-]{10,}")),
+    ("url-embedded-credentials", re.compile(
+        r"\b[a-zA-Z][a-zA-Z0-9+.\-]*://[^\s/:@]+:[^\s/@]+@")),
     ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
 ]
 

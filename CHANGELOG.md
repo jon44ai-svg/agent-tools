@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to this repo. Format loosely follows
+[Keep a Changelog](https://keepachangelog.com); versions are dates until
+the first tagged release. Add entries under **Unreleased** in the same
+change that makes them.
+
+## Unreleased
+
+- 11 more skills (20 total): benchmark-comparison-truth,
+  ci-environment-parity, ephemeral-remote-compute,
+  live-deploy-version-truth, long-job-heartbeat-checkpoint-logs,
+  model-registry-engine-routing, repo-cloning, termux-on-device-work,
+  termux-python-native-deps, testing-vitest-e2e-perf, ui-color-audit.
+- `scripts/contrast.py` (WCAG 2.x; APCA deliberately not reimplemented —
+  restrictive license, see NOTICE.md) and `secret_scan.py` patterns for
+  Anthropic/Google/GitLab/npm/PyPI/JWT/URL-embedded credentials.
+- MCP server 0.2.0: protocol-version negotiation, `instructions`,
+  read-only annotations, `-32602` for unknown tools, `--help`/`--version`,
+  and estimate_record/stats, kanban_next_id/check_refill, contrast_check
+  tools (9 total).
+- Fixed recursive `_authorize()` in both GitHub connector helpers
+  (would have recursed on first live Muse use) + regression tests.
+- Repo scaffolding: AGENTS.md / CLAUDE.md working agreement, SECURITY.md,
+  NOTICE.md, pull-request template, thicker .gitignore.
+- Claude Code packaging: `.claude-plugin/plugin.json`,
+  `.claude-plugin/marketplace.json`, root `.mcp.json` (stdio MCP server).
+- `scripts/build_catalog.py` generating `catalog.json` + `llms.txt`
+  (deterministic, `--check` for staleness).
+- `scripts/install.py`: dry-run-first installer for muse / claude-code /
+  generic harnesses; never overwrites without `--force`.
+- `scripts/validate_repo.py`: internal links, skill frontmatter, artifact
+  offline check, catalog freshness, README skill counts. Wired into CI
+  (least-privilege permissions, Python 3.10/3.12/3.13 matrix).
+- `connectors/github-pat/bin/github_release.py`: create release + upload
+  assets with read-back-before-retry and digest verification.
+- Termux helpers: `scripts/termux/run-latest.zsh`, native-deps recipe
+  doc + idempotent installer template.
+- Docs: warm incremental builds, bug-inbox spec template, dated research
+  snapshots (UI/UX agent tooling, Android LLM speedup), section indexes
+  for docs/templates/scripts.
+
+## 2026-12-28
+
+- Initial public toolbox: agent skills, GitHub PAT + Git LFS connector
+  templates, stdlib scripts (secret scan, Bayesian estimate, JSONL
+  kanban), dependency-free MCP server, docs, templates, standalone
+  classifier artifact, unittest suite + CI. MIT licensed.

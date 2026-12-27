@@ -1,0 +1,23 @@
+# Docs
+
+Guides distilled from real agent work, generalized. Preference-shaped
+rules are examples to re-agree with your own user. Research snapshots
+under `research/` are dated — re-verify before relying on them.
+
+## Guides
+
+| Doc | What |
+|---|---|
+| [import-into-your-agent.md](import-into-your-agent.md) | How to adopt this toolbox in Muse, Claude Code, or another harness; the re-agree-preferences rule |
+| [lean-context-mode.md](lean-context-mode.md) | Running many subagents/sessions without spending the budget re-reading context |
+| [queue-and-kanban.md](queue-and-kanban.md) | Append-only JSONL task board shared through git: last line per id wins, claims, refill floor |
+| [verification-gates.md](verification-gates.md) | Pre-registered predictions, labelled benchmarks, verified downloads, "done" meaning verified on the real target |
+| [termux-python-native-deps.md](termux-python-native-deps.md) | Python native deps in Termux/Android: no PyPI Android wheels for torch/onnxruntime → Termux packages + uv `--system-site-packages` + `--no-deps` one-by-one, TUR wheels, stubs, failure table |
+| [warm-incremental-builds.md](warm-incremental-builds.md) | Warm incremental builds on a phone/slow builder: persistent tree, changed-files-only sync, gated warm path, verify-from-log checklist |
+
+## Research snapshots (dated, re-verify)
+
+| Doc | Snapshot | What |
+|---|---|---|
+| [research/uiux-agent-tooling-2026-12.md](research/uiux-agent-tooling-2026-12.md) | 2026-12-26 | UI/UX skills, MCP servers, and plugins for an agent workflow: verification-first stack, ranked shortlist, skip list, custom-skill gaps |
+| [research/android-llm-speedup.md](research/android-llm-speedup.md) | 2026-12-20 | Speeding up small LLMs on Dimensity 7050-class Android SoCs: ranked levers, engine comparison, GPU/NPU reality, experiment list |

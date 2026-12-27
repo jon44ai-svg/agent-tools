@@ -24,7 +24,7 @@ except ImportError:  # general agent: fall back to GITHUB_TOKEN from the environ
 def _authorize(req):
     """Muse: hsurr: surrogate (real token never in-process). Else: env token."""
     if add_surrogate_to_request is not None:
-        _authorize(req)
+        add_surrogate_to_request(req, CONNECTOR, allowed_hosts=[HOST])
     elif os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     else:

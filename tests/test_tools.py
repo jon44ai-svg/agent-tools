@@ -62,6 +62,31 @@ class SecretScanTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertIn("usage", proc.stdout.lower())
 
+    def test_new_patterns_detected_never_printed(self):
+        # Fakes assembled by concatenation so this file stays scan-clean.
+        fakes = {
+            "anthropic-api-key": "sk-" + "ant-" + "A" * 32,
+            "google-api-key": "AI" + "za" + "B" * 35,
+            "gitlab-token": "gl" + "pat-" + "C" * 20,
+            "npm-token": "npm_" + "D" * 36,
+            "pypi-token": "pypi-" + "AgEI" + "E" * 30,
+            "jwt": "ey" + "J" + "a" * 20 + "." + "ey" + "J" + "b" * 20
+                   + "." + "c" * 20,
+            "url-embedded-credentials":
+                "https://" + "svc:" + "s3cr3t-value" + "@db.internal/app",
+        }
+        for pattern, fake in fakes.items():
+            with self.subTest(pattern=pattern):
+                with tempfile.TemporaryDirectory() as tmp:
+                    dirty = Path(tmp) / "dirty.txt"
+                    dirty.write_text(f"value = {fake}\n")
+                    hits = secret_scan.scan_paths([tmp])
+                    self.assertIn(pattern, [h["pattern"] for h in hits])
+                    proc = run_cli("scripts/secret_scan.py", tmp)
+                    self.assertEqual(proc.returncode, 1)
+                    self.assertIn(pattern, proc.stdout)
+                    self.assertNotIn(fake, proc.stdout + proc.stderr)
+
 
 class EstimateTest(unittest.TestCase):
     def test_predict_without_history_uses_prior(self):
@@ -178,16 +203,102 @@ class McpTest(unittest.TestCase):
         ])
         # Notification gets no response: 4 replies for 5 messages.
         self.assertEqual([r["id"] for r in responses], [1, 2, 3, 4])
-        self.assertEqual(responses[0]["result"]["serverInfo"]["name"],
-                         "agent-tools")
-        tool_names = {t["name"]
-                      for t in responses[2]["result"]["tools"]}
-        self.assertEqual(tool_names, {"secret_scan", "estimate_predict",
-                                      "kanban_count", "grill_template"})
+        init = responses[0]["result"]
+        self.assertEqual(init["serverInfo"]["name"], "agent-tools")
+        self.assertEqual(init["protocolVersion"], "2024-11-05")
+        self.assertIn("instructions", init)
+        tools = responses[2]["result"]["tools"]
+        tool_names = {t["name"] for t in tools}
+        self.assertEqual(tool_names, {
+            "secret_scan", "estimate_predict", "estimate_record",
+            "estimate_stats", "kanban_count", "kanban_next_id",
+            "kanban_check_refill", "contrast_check", "grill_template"})
+        # Only estimate_record writes; everything else is read-only.
+        for tool in tools:
+            self.assertEqual(
+                tool["annotations"]["readOnlyHint"],
+                tool["name"] != "estimate_record", tool["name"])
         text = responses[3]["result"]["content"][0]["text"]
         self.assertIn("1. CSV or JSON? [default: JSON]", text)
         self.assertIn("2. Ship behind a flag?", text)
         self.assertFalse(responses[3]["result"]["isError"])
+
+    def test_protocol_negotiation(self):
+        responses = self._rpc([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"protocolVersion": "2025-03-26"}},
+            {"jsonrpc": "2.0", "id": 2, "method": "initialize",
+             "params": {"protocolVersion": "1999-01-01"}},
+            {"jsonrpc": "2.0", "id": 3, "method": "initialize",
+             "params": {}},
+        ])
+        versions = [r["result"]["protocolVersion"] for r in responses]
+        # Supported client version is echoed; unsupported/missing gets
+        # the latest version the server supports.
+        self.assertEqual(versions,
+                         ["2025-03-26", "2025-06-18", "2025-06-18"])
+
+    def test_unknown_tool_is_jsonrpc_error(self):
+        responses = self._rpc([
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+             "params": {"name": "no_such_tool", "arguments": {}}},
+        ])
+        self.assertEqual(responses[0]["error"]["code"], -32602)
+        self.assertNotIn("result", responses[0])
+
+    def test_help_and_version_exit_without_blocking(self):
+        proc = run_cli("mcp/agent_tools_mcp.py", "--help", timeout=10)
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("usage", proc.stdout.lower())
+        proc = run_cli("mcp/agent_tools_mcp.py", "--version", timeout=10)
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("agent-tools-mcp", proc.stdout)
+
+    def test_new_tools_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            history = str(Path(tmp) / "history.json")
+            board = Path(tmp) / "items.jsonl"
+            board.write_text('{"id": "s41", "status": "todo"}\n'
+                             '{"id": "s9", "status": "done"}\n')
+            calls = [
+                ("estimate_record", {"class": "coding", "predicted": 10,
+                                     "actual": 20,
+                                     "history_path": history}),
+                ("estimate_stats", {"history_path": history}),
+                ("kanban_next_id", {"path": str(board)}),
+                ("kanban_check_refill", {"path": str(board)}),
+                ("contrast_check", {"pairs": [
+                    {"name": "body", "fg": "#000", "bg": "#fff"},
+                    {"fg": "#777777", "bg": "#ffffff"}]}),
+                ("contrast_check", {"fg": "#767676", "bg": "ffffff",
+                                    "level": "AAA"}),
+            ]
+            responses = self._rpc([
+                {"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                 "params": {"name": name, "arguments": args}}
+                for i, (name, args) in enumerate(calls, 1)])
+            texts = []
+            for response in responses:
+                self.assertFalse(response["result"]["isError"], response)
+                texts.append(response["result"]["content"][0]["text"])
+            entry = json.loads(texts[0])
+            self.assertEqual(entry["class"], "coding")
+            self.assertEqual(entry["actual"], 20.0)
+            stats = json.loads(texts[1])
+            self.assertEqual(stats["total"], 1)
+            self.assertEqual(stats["classes"]["coding"]["n"], 1)
+            self.assertEqual(texts[2], "s42")
+            refill = json.loads(texts[3])
+            self.assertTrue(refill["refill_due"])  # 1 todo <= 10
+            self.assertEqual(refill["needed"], 99)
+            contrast_out = json.loads(texts[4])
+            self.assertFalse(contrast_out["all_pass"])  # gray fails AA
+            self.assertAlmostEqual(contrast_out["pairs"][0]["ratio"], 21.0)
+            self.assertTrue(contrast_out["pairs"][0]["passes_level"])
+            self.assertFalse(contrast_out["pairs"][1]["aa_normal"])
+            single = json.loads(texts[5])
+            self.assertEqual(single["level"], "AAA")
+            self.assertFalse(single["all_pass"])  # 4.54 < 7.0
 
 
 if __name__ == "__main__":

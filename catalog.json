@@ -1,0 +1,404 @@
+{
+  "generated_by": "scripts/build_catalog.py",
+  "items": [
+    {
+      "name": "no-nonsense-classifier",
+      "kind": "artifact",
+      "path": "artifacts/no-nonsense-classifier.html",
+      "description": "No-nonsense classifier",
+      "install": "open artifacts/no-nonsense-classifier.html in a browser (single file, offline, no external requests)"
+    },
+    {
+      "name": "github-lfs",
+      "kind": "connector",
+      "path": "connectors/github-lfs",
+      "description": "Uploads and checks Git LFS objects through the LFS batch API on github.com, authenticated with the same fine-grained PAT as github-pat (Contents read/write on the target repo).",
+      "install": "copy connectors/github-lfs/ to ~/workspace/custom-connectors/custom.github-lfs/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
+      "name": "github-pat",
+      "kind": "connector",
+      "path": "connectors/github-pat",
+      "description": "Connects an agent to the GitHub REST API (api.github.com only) with a fine-grained personal access token, for pushing branches and creating pull requests when no built-in GitHub connector is available.",
+      "install": "copy connectors/github-pat/ to ~/workspace/custom-connectors/custom.github-pat/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
+      "name": "android-llm-speedup",
+      "kind": "doc",
+      "path": "docs/research/android-llm-speedup.md",
+      "description": "Speeding up small LLMs on Android — Dimensity 7050-class SoCs — research snapshot (2026-12) — A device of this class is already near the practical CPU optimum for a 0.6B dense model: ~24.5 tok/s decode implies roughly 9–10 GB/s effective weight traffic (0.6B × ~4.8 bpw ≈ 0.36 GB/token-read) against ~17 GB/s LPDDR4X peak, the rest lost to KV/attention, dequant, barriers and non-weight traffic. Remaining wins, in order: (1) confirm build actually uses dotprod/repack and split prefill/decode threads + affinity (potentially large if build is generic, small if already native); (2) Q4_0-style repack-friendly quant for prefill (+40–70% pp, +4–17% tg, ~2× KL cost) or a mixed recipe keeping head/embeddings higher; (3) prompt/KV prefix reuse — the biggest *perceived* win in chat/agent use, zero quality cost; (4) lower active bytes via MoE/low-bit experts (Marco 2-bit) — but expect prefill and RAM pressure to hurt on 8 GB, and decode probably *below* the Qwen3-0.6B data-point number despite similar active params; (5) n-gram speculation only for repetitive/code/edit workloads. GPU (Vulkan/OpenCL), NPU (APU 550), MLC, ONNX, ncnn: not worth it on this SoC. LiteRT-LM GPU and MNN are the only alternative engines with a plausible prefill win, and neither has published Dimensity-7050-class numbers beating a well-built llama.cpp; both need model conversion.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "import-into-your-agent",
+      "kind": "doc",
+      "path": "docs/import-into-your-agent.md",
+      "description": "Import this toolkit into your agent — This repository is a shared toolbox for agents — Muse agents, Claude Code, and any other agent harness — and the humans who work with them. Nothing here is magic: docs that encode working agreements, templates that make state durable, scripts that automate the bookkeeping, and small standalone tools. Import what fits; re-agree the rest with your user.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "lean-context-mode",
+      "kind": "doc",
+      "path": "docs/lean-context-mode.md",
+      "description": "Lean context mode — How to run many subagents (or many sessions) without spending most of your budget re-reading context. Written for Muse agents, but the rules apply to any agent harness that spawns child agents, forks conversations, or replays history into each new session.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "queue-and-kanban",
+      "kind": "doc",
+      "path": "docs/queue-and-kanban.md",
+      "description": "Queue and kanban: an append-only JSONL board — A task board that multiple agents (and humans) can share through a git repository without a server, a database, or merge conflicts. Two files:",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "termux-python-native-deps",
+      "kind": "doc",
+      "path": "docs/termux-python-native-deps.md",
+      "description": "Python native dependencies in Termux (Android): the working recipe — How to run a Python package with heavy native dependencies (torch, onnxruntime, numba/llvmlite, scikit-learn, …) inside Termux on Android, distilled from a multi-step on-device install that eventually worked. Template: templates/termux-idempotent-installer.zsh. Runner with step-split logs: scripts/termux/run-latest.zsh.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "uiux-agent-tooling-2026-12",
+      "kind": "doc",
+      "path": "docs/research/uiux-agent-tooling-2026-12.md",
+      "description": "UI/UX tooling for an AI coding agent workflow — research snapshot (2026-12) — The useful stack is not a design generator. For mobile-first dark touch UIs at ~412px, with screenshot/video feedback and recurring overflow/scroll/sticky/truncation/drag failures, adopt verification first: Playwright CLI+skill and Chrome DevTools MCP/plugin to let the agent *see and measure* the rendered UI, Vercel web-design-guidelines + AccessLint for rule/a11y review, Emil Kowalski skills for touch/motion polish, Impeccable (guarded) for design critique/audit, Mobile MCP for real-Android screenshots, and selective Google Android skills for native edge-to-edge work. Figma, shadcn, 21st, Storybook and visual-regression SaaS are all conditional on facts not in the brief (Figma use? React/shadcn? Storybook? CI screenshots?). Coolors MCP is now real and local but largely duplicates the existing colour-audit skill; PickShade is real but very new/thinly maintained — run locally only if adopted at all, never hosted by default.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "verification-gates",
+      "kind": "doc",
+      "path": "docs/verification-gates.md",
+      "description": "Verification gates — Practices that keep agent-produced work honest: predictions made before the fact, benchmarks labelled so they can be trusted, downloads verified, merges gated on green checks, and \"done\" meaning verified on the real target — not merely plausible.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "warm-incremental-builds",
+      "kind": "doc",
+      "path": "docs/warm-incremental-builds.md",
+      "description": "Warm incremental builds on a phone (or any slow builder) — How to stop paying full cold-build price for every version of an app built on-device (Android/Gradle is the worked example; the pattern generalizes to any builder with incremental state). Distilled from a real build pipeline where repeat builds dropped from cold two-phase runs to warm single-invocation runs once the tree stopped being thrown away between versions.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "contrast_check",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "WCAG 2.x contrast check for hex color pairs: ratio plus AA/AAA pass for normal and large text. Pass 'pairs' ([{name?, fg, bg}]) or a single fg/bg. Colors are #rgb or #rrggbb, '#' optional.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "estimate_predict",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Bayesian lognormal duration estimate: adjusted median + 80% interval from per-class history.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "estimate_record",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Record an actual duration into the history JSON file (creates/appends; this tool writes). Returns the entry.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "estimate_stats",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Per-class calibration summary of the estimate history.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "grill_template",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Format clarifying questions as a numbered grill with bracketed defaults (reply 'y' accepts all).",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "kanban_check_refill",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Check whether a JSONL kanban queue needs refilling (due when count of status <= threshold).",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "kanban_count",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Count JSONL kanban items by status (last line per id wins).",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "kanban_next_id",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Next free '<prefix><n>' id on a JSONL kanban board.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "secret_scan",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Scan files/dirs for likely secrets. Returns path:line + pattern name, never secret values.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "build_catalog",
+      "kind": "script",
+      "path": "scripts/build_catalog.py",
+      "description": "Generate catalog.json + llms.txt from the repo tree. Stdlib only.",
+      "install": "run from a clone: python3 scripts/build_catalog.py --help"
+    },
+    {
+      "name": "contrast",
+      "kind": "script",
+      "path": "scripts/contrast.py",
+      "description": "WCAG 2.x color-contrast checker. Stdlib only, no network.",
+      "install": "run from a clone: python3 scripts/contrast.py --help"
+    },
+    {
+      "name": "estimate",
+      "kind": "script",
+      "path": "scripts/estimate.py",
+      "description": "Bayesian lognormal task-duration estimator. Stdlib only.",
+      "install": "run from a clone: python3 scripts/estimate.py --help"
+    },
+    {
+      "name": "install",
+      "kind": "script",
+      "path": "scripts/install.py",
+      "description": "Install skills/connectors from this repo into an agent harness.",
+      "install": "run from a clone: python3 scripts/install.py --help"
+    },
+    {
+      "name": "kanban",
+      "kind": "script",
+      "path": "scripts/kanban.py",
+      "description": "JSONL kanban helper: last line per id wins. Stdlib only.",
+      "install": "run from a clone: python3 scripts/kanban.py --help"
+    },
+    {
+      "name": "run-latest",
+      "kind": "script",
+      "path": "scripts/termux/run-latest.zsh",
+      "description": "run-latest.zsh — run the newest matching .zsh from Downloads (Termux),",
+      "install": "copy to the device and run: zsh run-latest.zsh --help"
+    },
+    {
+      "name": "secret_scan",
+      "kind": "script",
+      "path": "scripts/secret_scan.py",
+      "description": "Scan files/directories for likely secrets. Stdlib only, no network.",
+      "install": "run from a clone: python3 scripts/secret_scan.py --help"
+    },
+    {
+      "name": "validate_repo",
+      "kind": "script",
+      "path": "scripts/validate_repo.py",
+      "description": "Validate this repo's internal consistency. Stdlib only, no network.",
+      "install": "run from a clone: python3 scripts/validate_repo.py --help"
+    },
+    {
+      "name": "benchmark-comparison-truth",
+      "kind": "skill",
+      "path": "skills/benchmark-comparison-truth/SKILL.md",
+      "description": "Use for any speed benchmark or correctness comparison against a reference such as ggml or llama.cpp, perplexity or logit gates, fair bench claims, or deciding whether a gap is real, numerics, or measurement error",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills benchmark-comparison-truth --apply"
+    },
+    {
+      "name": "ci-environment-parity",
+      "kind": "skill",
+      "path": "skills/ci-environment-parity/SKILL.md",
+      "description": "Use when CI fails but local passes (or before pushing CI-sensitive changes) — pin Node/tool versions to match CI, preserve exec bits through tarballs, and check repo format (SHA-1 vs SHA-256) against tooling",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills ci-environment-parity --apply"
+    },
+    {
+      "name": "communication-proactivity-limits",
+      "kind": "skill",
+      "path": "skills/communication-proactivity-limits/SKILL.md",
+      "description": "Use for every status report, proactive update, watch/loop, negotiation on the user's behalf, or any message where brevity, verification, or not nagging matters",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills communication-proactivity-limits --apply"
+    },
+    {
+      "name": "ephemeral-remote-compute",
+      "kind": "skill",
+      "path": "skills/ephemeral-remote-compute/SKILL.md",
+      "description": "Use for Google Colab or another ephemeral notebook runtime, paste-in update cells, preserving an expensive build cache, moving large artifacts to the phone or this machine, and connecting that runtime without widening credential access",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills ephemeral-remote-compute --apply"
+    },
+    {
+      "name": "felt-first-iteration",
+      "kind": "skill",
+      "path": "skills/felt-first-iteration/SKILL.md",
+      "description": "Use when building anything the user will touch, see, hear, or install — ordering fixes, shipping test builds, handling bug reports with screenshots/video/logs, or deciding architecture by device feel",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills felt-first-iteration --apply"
+    },
+    {
+      "name": "live-deploy-version-truth",
+      "kind": "skill",
+      "path": "skills/live-deploy-version-truth/SKILL.md",
+      "description": "Use when shipping a PWA/web app or its localhost companion — bump one version source, verify the deploy run and the live version string, bust service-worker caches, and keep PWA and companion versions in sync with safe self-update",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills live-deploy-version-truth --apply"
+    },
+    {
+      "name": "long-job-heartbeat-checkpoint-logs",
+      "kind": "skill",
+      "path": "skills/long-job-heartbeat-checkpoint-logs/SKILL.md",
+      "description": "Use when building any job that runs minutes on phone/browser — progress heartbeat, OPFS/IndexedDB checkpoint + auto-resume, cancel, bounded logs, and Share/Copy log-export fallbacks that never fail silently",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills long-job-heartbeat-checkpoint-logs --apply"
+    },
+    {
+      "name": "marketplace-haggle-ladder",
+      "kind": "skill",
+      "path": "skills/marketplace-haggle-ladder/SKILL.md",
+      "description": "Use when buying used goods on a marketplace and the user authorizes negotiation in advance — haggle autonomously inside a pre-approved price ladder with fallbacks, instead of asking approval per message",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills marketplace-haggle-ladder --apply"
+    },
+    {
+      "name": "model-registry-engine-routing",
+      "kind": "skill",
+      "path": "skills/model-registry-engine-routing/SKILL.md",
+      "description": "Use when an app routes model ids to multiple engines/backends — one registry as source of truth, explicit id-to-engine dispatch, unknown ids fail loud, and imported model entries validated against engine capabilities",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills model-registry-engine-routing --apply"
+    },
+    {
+      "name": "no-nonsense-decision-tools",
+      "kind": "skill",
+      "path": "skills/no-nonsense-decision-tools/SKILL.md",
+      "description": "Use when building any tool, page, board, or prompt whose job is the user making quick judgements — classification, prioritization, approval, picking between options",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills no-nonsense-decision-tools --apply"
+    },
+    {
+      "name": "parallel-waves-and-estimation",
+      "kind": "skill",
+      "path": "skills/parallel-waves-and-estimation/SKILL.md",
+      "description": "Use when executing any large task — staffing subagents, organizing waves/milestones/batches, estimating duration, tracking on a kanban, or shipping through a verification gate",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills parallel-waves-and-estimation --apply"
+    },
+    {
+      "name": "persistence-research-spikes",
+      "kind": "skill",
+      "path": "skills/persistence-research-spikes/SKILL.md",
+      "description": "Use when the user asks to remember something, when recording requirements/decisions/dilemmas, answering research or curiosity questions, evaluating libraries/dependencies, or choosing between consequential options",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills persistence-research-spikes --apply"
+    },
+    {
+      "name": "plan-grill-defaults",
+      "kind": "skill",
+      "path": "skills/plan-grill-defaults/SKILL.md",
+      "description": "Use when starting any non-trivial task, when unsure about scope, deliverable form, scale, or fidelity, and before guessing on a choice that changes the shape of the work",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills plan-grill-defaults --apply"
+    },
+    {
+      "name": "repo-cloning",
+      "kind": "skill",
+      "path": "skills/repo-cloning/SKILL.md",
+      "description": "Use when cloning a repository — clone with gix starting from its default branch only, then fetch other branches later when they are needed",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills repo-cloning --apply"
+    },
+    {
+      "name": "skill-create",
+      "kind": "skill",
+      "path": "skills/skill-create/SKILL.md",
+      "description": "Use when the user asks to create or generate a skill from a repository, extract coding patterns from git history, or run skill-create",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills skill-create --apply"
+    },
+    {
+      "name": "software-project-delivery",
+      "kind": "skill",
+      "path": "skills/software-project-delivery/SKILL.md",
+      "description": "Use when planning, staffing, estimating, building, verifying, and shipping a software project in parallel workstreams — coding, migration, CI, and release work in a repository",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills software-project-delivery --apply"
+    },
+    {
+      "name": "termux-on-device-work",
+      "kind": "skill",
+      "path": "skills/termux-on-device-work/SKILL.md",
+      "description": "Use when giving the user commands and scripts to run in Termux on their Android phone, for local LLM benchmarks and on-device app builds, that work first try within the phone memory budget",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills termux-on-device-work --apply"
+    },
+    {
+      "name": "termux-python-native-deps",
+      "kind": "skill",
+      "path": "skills/termux-python-native-deps/SKILL.md",
+      "description": "Use when setting up Python ML/audio deps in Termux — no PyPI Android wheels for torch/onnxruntime, Termux packages + uv system-site venv, --no-deps installs, stubbing unimportable imports, and source-compile budgeting",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills termux-python-native-deps --apply"
+    },
+    {
+      "name": "testing-vitest-e2e-perf",
+      "kind": "skill",
+      "path": "skills/testing-vitest-e2e-perf/SKILL.md",
+      "description": "Use when adding or running tests — unit, integration, end-to-end, performance budgets, and bug regression tests with Vitest (and Playwright when a real browser is needed)",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills testing-vitest-e2e-perf --apply"
+    },
+    {
+      "name": "ui-color-audit",
+      "kind": "skill",
+      "path": "skills/ui-color-audit/SKILL.md",
+      "description": "Use when building, restyling, or reviewing a UI — verify colors against WCAG 2 and APCA best practices with a color MCP or local computation before calling the colors done",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills ui-color-audit --apply"
+    },
+    {
+      "name": "DECISIONS",
+      "kind": "template",
+      "path": "templates/DECISIONS.md",
+      "description": "Append-only. Never edit or delete an entry; supersede it with a new timestamped entry that references the old one. Record open/unresolved dilemmas and the agent's priors too — a prior written down can be checked against reality later; a prior remembered cannot.",
+      "install": "copy templates/DECISIONS.md into your project and fill it in"
+    },
+    {
+      "name": "GRILL",
+      "kind": "template",
+      "path": "templates/GRILL.md",
+      "description": "Plan first, then grill only on choices that change the shape of the work. Number the questions; put a recommended default in [brackets] on each, so a single \"yes\" accepts all and exceptions are carved out by number (\"except 3 and 5, yes for the rest\").",
+      "install": "copy templates/GRILL.md into your project and fill it in"
+    },
+    {
+      "name": "HANDOFF",
+      "kind": "template",
+      "path": "templates/HANDOFF.md",
+      "description": "Agent-to-agent handoff. Goal: the receiving agent can act without re-exploring, re-deciding settled choices, or re-verifying verified results. Keep it slim (see docs/lean-context-mode.md): facts and pointers, not a transcript dump. No secrets, no personal data — reference where credentials live in the secure vault, never their values.",
+      "install": "copy templates/HANDOFF.md into your project and fill it in"
+    },
+    {
+      "name": "PR-BODY",
+      "kind": "template",
+      "path": "templates/PR-BODY.md",
+      "description": "<One or two sentences: what this change does and why. Link queue ids, e.g. \"Closes s101, s102.\">",
+      "install": "copy templates/PR-BODY.md into your project and fill it in"
+    },
+    {
+      "name": "REQUIREMENTS",
+      "kind": "template",
+      "path": "templates/REQUIREMENTS.md",
+      "description": "Every requirement the human stated, timestamped, in their words where possible. Append new requirements; mark superseded ones, never silently rewrite history. Link each requirement to the decision/task that implements it.",
+      "install": "copy templates/REQUIREMENTS.md into your project and fill it in"
+    },
+    {
+      "name": "bug-inbox",
+      "kind": "template",
+      "path": "templates/bug-inbox.md",
+      "description": "A specification for a small bug-report inbox shared between a human and their agent: the human submits bugs from a UI (title + description required; project/version/severity/steps/logs/screenshots optional), the agent is notified in seconds, fixes proactively if authorized, and records the fix against the bug. This file is a spec only — implement it as a Space/app/CLI in whatever harness you have; no database is included here, and the bug database must never be published (it contains logs, screenshots, and device details).",
+      "install": "copy templates/bug-inbox.md into your project and fill it in"
+    },
+    {
+      "name": "kanban-events.example",
+      "kind": "template",
+      "path": "templates/kanban-events.example.jsonl",
+      "description": "Example JSONL data (see docs/queue-and-kanban.md)",
+      "install": "copy templates/kanban-events.example.jsonl into your project and fill it in"
+    },
+    {
+      "name": "kanban-items.example",
+      "kind": "template",
+      "path": "templates/kanban-items.example.jsonl",
+      "description": "Example JSONL data (see docs/queue-and-kanban.md)",
+      "install": "copy templates/kanban-items.example.jsonl into your project and fill it in"
+    },
+    {
+      "name": "termux-idempotent-installer",
+      "kind": "template",
+      "path": "templates/termux-idempotent-installer.zsh",
+      "description": "termux-idempotent-installer.zsh — template for on-device (Termux/zsh)",
+      "install": "copy templates/termux-idempotent-installer.zsh into your project and fill it in"
+    }
+  ]
+}
