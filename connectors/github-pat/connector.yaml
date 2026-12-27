@@ -1,0 +1,6 @@
+id: "custom.github-pat"
+title: "GitHub PAT"
+description: "Use a GitHub personal access token through the GitHub REST API to push branches and create pull requests."
+include_in_prompt: true
+require_auth: true
+aliases: ["GitHub token", "GitHub personal access token"]

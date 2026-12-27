@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No-nonsense classifier</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f7f7f5; --card:#fff; --text:#1a1a18; --muted:#6b6b66;
+          --border:#dddcd6; --accent:#2563eb; --accent-text:#fff; --sel:#2563eb; --done:#15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171716; --card:#222221; --text:#f0f0ec; --muted:#a3a39b;
+            --border:#3a3a37; --accent:#3b82f6; --sel:#3b82f6; --done:#4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:16px 14px 48px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:10px;
+            padding:14px; margin-bottom:14px; }
+  textarea { width:100%; min-height:96px; resize:vertical; padding:10px; border-radius:8px;
+             border:1px solid var(--border); background:var(--bg); color:var(--text); font:14px/1.4 ui-monospace,monospace; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; font-size:14px; padding:8px 14px; border-radius:8px; cursor:pointer;
+           border:1px solid var(--border); background:var(--card); color:var(--text); }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .bar { height:8px; background:var(--border); border-radius:99px; overflow:hidden; margin:8px 0; }
+  .bar > div { height:100%; background:var(--done); width:0; transition:width .15s; }
+  .counts { font-size:13px; color:var(--muted); }
+  .counts b { color:var(--text); }
+  .item { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;
+          padding:10px 8px; border-bottom:1px solid var(--border); border-radius:6px; }
+  .item:last-child { border-bottom:none; }
+  .item.focused { outline:2px solid var(--accent); outline-offset:-2px; }
+  .item .title { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+  .item .num { color:var(--muted); font-size:12px; width:34px; flex:none; }
+  .item.confirmed .title::after { content:" ✓"; color:var(--done); font-weight:700; }
+  .choices { display:flex; flex-wrap:wrap; gap:4px; }
+  .choices button { padding:6px 9px; font-size:13px; min-width:38px; }
+  .choices button[aria-pressed="true"] { background:var(--sel); color:#fff; border-color:var(--sel); font-weight:700; }
+  .choices button.proposed { border-style:dashed; }
+  .hint { font-size:12px; color:var(--muted); }
+  kbd { font:12px ui-monospace,monospace; border:1px solid var(--border); border-bottom-width:2px;
+        border-radius:4px; padding:0 4px; background:var(--bg); }
+  .spacer { flex:1; }
+  #status { font-size:13px; color:var(--done); min-height:1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>No-nonsense classifier</h1>
+  <p class="sub">Batches of 20 · proposed answer pre-selected (dashed) · tap to confirm/change ·
+     auto-saves in this browser · export JSON when done. No network requests.</p>
+
+  <section aria-label="Import items">
+    <label for="paste"><b>Import items</b> — one per line, optionally
+      <code>Title | M2</code> to set the proposal, or paste a JSON array.</label>
+    <textarea id="paste" placeholder="Add dark mode | M2&#10;Export to PDF&#10;Keyboard shortcuts | M1"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="importBtn">Import (replaces current list)</button>
+      <label class="row">or file <input type="file" id="file" accept=".txt,.json,.csv,.md"></label>
+      <button id="sampleBtn">Load sample</button>
+      <span class="spacer"></span>
+      <button id="clearBtn">Clear all</button>
+    </div>
+  </section>
+
+  <section aria-label="Progress">
+    <div class="row"><b id="progressText">0 / 0 confirmed</b><span class="spacer"></span>
+      <span class="counts" id="batchText"></span></div>
+    <div class="bar" role="progressbar" aria-label="Confirmed progress"><div id="barFill"></div></div>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <section aria-label="Current batch">
+    <div class="row">
+      <button id="prevBtn">← Prev batch</button>
+      <b id="batchTitle">Batch 1</b>
+      <span class="spacer"></span>
+      <button class="primary" id="confirmBtn">Confirm batch &amp; next →</button>
+      <button id="nextBtn">Next batch →</button>
+    </div>
+    <div id="items" style="margin-top:6px"></div>
+    <p class="hint">Keyboard (outside the import box): <kbd>1</kbd>–<kbd>6</kbd> = M1–M6,
+      <kbd>L</kbd> Later, <kbd>N</kbd> No, <kbd>?</kbd> unsure, <kbd>J</kbd>/<kbd>K</kbd> or
+      <kbd>↓</kbd>/<kbd>↑</kbd> move, <kbd>Enter</kbd> confirm batch &amp; next,
+      <kbd>[</kbd>/<kbd>]</kbd> prev/next batch.</p>
+  </section>
+
+  <section aria-label="Export">
+    <div class="row">
+      <button class="primary" id="exportBtn">Export JSON (download)</button>
+      <button id="copyBtn">Copy JSON</button>
+      <span id="status" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const CHOICES = ["M1","M2","M3","M4","M5","M6","Later","No","?"];
+const BATCH = 20;
+const KEY = "no-nonsense-classifier-v1";
+let state = load() || { items: [], batch: 0, focus: 0 };
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); return s && Array.isArray(s.items) ? s : null; }
+  catch { return null; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function normChoice(v) {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  return CHOICES.find(c => c.toLowerCase() === t.toLowerCase()) || null;
+}
+function makeItem(title, proposal) {
+  const p = normChoice(proposal) || "?";
+  return { title: String(title).trim(), proposal: p, choice: p, confirmed: false };
+}
+function parseInput(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    const data = JSON.parse(trimmed);
+    const arr = Array.isArray(data) ? data : (data.items || []);
+    return arr.map(x => typeof x === "string" ? makeItem(x)
+      : makeItem(x.title ?? x.name ?? "", x.proposal ?? x.choice)).filter(i => i.title);
+  }
+  return trimmed.split(/\r?\n/).map(line => {
+    const parts = line.split(/\s*(?:\||::|\t)\s*/);
+    const proposal = parts.length > 1 ? normChoice(parts[parts.length - 1]) : null;
+    const title = proposal ? parts.slice(0, -1).join(" | ") : line;
+    return makeItem(title.replace(/^[-*\d.)\s]+/, ""), proposal);
+  }).filter(i => i.title);
+}
+function batchCount() { return Math.max(1, Math.ceil(state.items.length / BATCH)); }
+function clamp() {
+  state.batch = Math.min(Math.max(0, state.batch), batchCount() - 1);
+  const n = batchItems().length;
+  state.focus = n ? Math.min(Math.max(0, state.focus), n - 1) : 0;
+}
+function batchItems() { return state.items.slice(state.batch * BATCH, state.batch * BATCH + BATCH); }
+
+function render() {
+  clamp();
+  const total = state.items.length;
+  const confirmed = state.items.filter(i => i.confirmed).length;
+  document.getElementById("progressText").textContent = `${confirmed} / ${total} confirmed`;
+  document.getElementById("barFill").style.width = total ? (100 * confirmed / total) + "%" : "0";
+  document.getElementById("batchText").textContent = total ? `Batch ${state.batch + 1} of ${batchCount()}` : "";
+  document.getElementById("batchTitle").textContent =
+    total ? `Batch ${state.batch + 1} — items ${state.batch * BATCH + 1}–${state.batch * BATCH + batchItems().length}` : "No items yet";
+  const counts = Object.fromEntries(CHOICES.map(c => [c, 0]));
+  state.items.forEach(i => { if (i.confirmed) counts[i.choice]++; });
+  document.getElementById("counts").innerHTML =
+    CHOICES.map(c => `${c} <b>${counts[c]}</b>`).join(" · ") +
+    ` · unconfirmed <b>${total - confirmed}</b>`;
+  document.getElementById("prevBtn").disabled = state.batch === 0;
+  document.getElementById("nextBtn").disabled = state.batch >= batchCount() - 1;
+  document.getElementById("confirmBtn").disabled = !total;
+
+  const box = document.getElementById("items");
+  box.textContent = "";
+  if (!total) { box.innerHTML = '<p class="hint">Import items above, or load the sample.</p>'; return; }
+  batchItems().forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "item" + (i === state.focus ? " focused" : "") + (item.confirmed ? " confirmed" : "");
+    div.addEventListener("click", () => { state.focus = i; render(); });
+    const num = document.createElement("span"); num.className = "num";
+    num.textContent = state.batch * BATCH + i + 1;
+    const title = document.createElement("span"); title.className = "title";
+    title.textContent = item.title;
+    const choices = document.createElement("span"); choices.className = "choices";
+    CHOICES.forEach(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.setAttribute("aria-pressed", String(item.choice === c));
+      if (item.proposal === c) { b.classList.add("proposed"); b.title = "Proposed"; }
+      b.addEventListener("click", ev => { ev.stopPropagation(); choose(i, c); });
+      choices.appendChild(b);
+    });
+    div.append(num, title, choices);
+    box.appendChild(div);
+  });
+  const focused = box.children[state.focus];
+  if (focused) focused.scrollIntoView({ block: "nearest" });
+}
+function choose(i, c) {
+  const item = batchItems()[i]; if (!item) return;
+  item.choice = c; item.confirmed = true;
+  state.focus = Math.min(i + 1, batchItems().length - 1);
+  save(); render();
+}
+function confirmBatch() {
+  batchItems().forEach(i => { i.confirmed = true; });
+  if (state.batch < batchCount() - 1) state.batch++;
+  state.focus = 0; save(); render();
+  setStatus("Batch confirmed — saved.");
+}
+function setStatus(msg) { document.getElementById("status").textContent = msg; }
+function exportData() {
+  const counts = Object.fromEntries(CHOICES.map(c => [c, 0]));
+  state.items.forEach(i => { if (i.confirmed) counts[i.choice]++; });
+  return { exported_at: new Date().toISOString(), total: state.items.length,
+           confirmed: state.items.filter(i => i.confirmed).length, counts,
+           items: state.items.map(i => ({ title: i.title, proposal: i.proposal,
+                                          choice: i.choice, confirmed: i.confirmed })) };
+}
+
+document.getElementById("importBtn").addEventListener("click", () => {
+  try {
+    const items = parseInput(document.getElementById("paste").value);
+    if (!items.length) { setStatus("Nothing to import."); return; }
+    if (state.items.length && !confirm(`Replace current ${state.items.length} items?`)) return;
+    state = { items, batch: 0, focus: 0 }; save(); render();
+    setStatus(`Imported ${items.length} items.`);
+  } catch (e) { setStatus("Import failed: " + e.message); }
+});
+document.getElementById("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  document.getElementById("paste").value = await f.text();
+  document.getElementById("importBtn").click();
+});
+document.getElementById("sampleBtn").addEventListener("click", () => {
+  document.getElementById("paste").value =
+    ["Add dark mode | M2","Export to PDF | M1","Keyboard shortcuts | M3","Offline sync | M4",
+     "Plugin API | Later","Animated splash screen | No","Bulk import | M2","Audit log | M5",
+     "Multi-language UI | M6","In-app chat | ?"].join("\n");
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (!state.items.length || confirm("Clear all items and answers?")) {
+    state = { items: [], batch: 0, focus: 0 }; save(); render(); setStatus("Cleared.");
+  }
+});
+document.getElementById("prevBtn").addEventListener("click", () => { state.batch--; state.focus = 0; save(); render(); });
+document.getElementById("nextBtn").addEventListener("click", () => { state.batch++; state.focus = 0; save(); render(); });
+document.getElementById("confirmBtn").addEventListener("click", confirmBatch);
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(exportData(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "classification.json"; a.click();
+  URL.revokeObjectURL(a.href); setStatus("Exported classification.json");
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(exportData(), null, 2)); setStatus("Copied JSON."); }
+  catch { setStatus("Copy failed — use Export instead."); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("textarea, input, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (/^[1-6]$/.test(k)) choose(state.focus, "M" + k);
+  else if (k === "l" || k === "L") choose(state.focus, "Later");
+  else if (k === "n" || k === "N") choose(state.focus, "No");
+  else if (k === "?") choose(state.focus, "?");
+  else if (k === "j" || k === "ArrowDown") { state.focus++; save(); render(); e.preventDefault(); }
+  else if (k === "k" || k === "ArrowUp") { state.focus--; save(); render(); e.preventDefault(); }
+  else if (k === "Enter") confirmBatch();
+  else if (k === "[") { state.batch--; state.focus = 0; save(); render(); }
+  else if (k === "]") { state.batch++; state.focus = 0; save(); render(); }
+});
+render();
+</script>
+</body>
+</html>

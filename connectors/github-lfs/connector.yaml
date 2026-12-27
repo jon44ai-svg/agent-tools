@@ -1,0 +1,6 @@
+id: "custom.github-lfs"
+title: "GitHub LFS"
+description: "Upload and check Git LFS objects on GitHub repositories through the LFS batch API."
+include_in_prompt: true
+require_auth: true
+aliases: ["Git LFS", "github lfs"]

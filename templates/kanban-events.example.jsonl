@@ -1,0 +1,5 @@
+{"ts": "2026-01-01T09:00:00+00:00", "type": "refill", "actor": "agent-a", "detail": "todo 8 -> 104, ids s101-s196; themes: upload reliability, perf hotspots, build verification, proof coverage"}
+{"ts": "2026-01-01T10:00:00+00:00", "type": "claim", "id": "s101", "actor": "agent-a", "detail": "starting upload lane batch s101-s103"}
+{"ts": "2026-01-01T11:00:00+00:00", "type": "done", "id": "s101", "actor": "agent-a", "detail": "PR #12 merged, CI green, actual 45m vs 60m estimate"}
+{"ts": "2026-01-01T11:05:00+00:00", "type": "blocked", "id": "s104", "actor": "agent-a", "detail": "waiting on human authorisation after spike"}
+{"ts": "2026-01-01T11:10:00+00:00", "type": "note", "actor": "agent-b", "detail": "benchmark machine busy until 12:00 UTC; defer perf runs or label as contended"}
