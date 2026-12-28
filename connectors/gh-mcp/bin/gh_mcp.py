@@ -8,14 +8,22 @@ speaks JSON-RPC, and only allows its nine read-only GitHub tools. The
 optional graph tools are blocked: they need the [graph] extra and
 graph_build clones repositories and writes locally.
 
-No credential is passed to the child process. Repository/commit/issue/PR
-search and all reads work unauthenticated (GitHub rate limits apply);
-search_code requires a token inside the server, so through this client it
-returns the server's explanatory error instead of running.
+Authentication uses a Muse Secure Vault surrogate, never a raw token:
+the helper fetches an ``hsurr:`` surrogate for the registered credential
+named by ``GH_MCP_CREDENTIAL`` (default ``custom.github-pat``) and passes
+only that surrogate to the child as ``GITHUB_PAT``. The egress proxy swaps
+in the real token only on approved requests to api.github.com, which is
+the only host the server calls. That enables search_code and the higher
+authenticated rate limits. Set ``GH_MCP_NO_AUTH=1`` (or pass ``--no-auth``)
+to run unauthenticated; if no surrogate is available (e.g. a general agent
+without Muse's credential helper) the client falls back to
+unauthenticated with a warning on stderr, and search_code returns the
+server's explanatory error.
 
 Environment hygiene for the child:
-- GITHUB_PAT / GITHUB_TOKEN / GH_MCP_BEARER_TOKEN are stripped, so a raw
-  token in the caller's environment never reaches the server process.
+- GITHUB_PAT / GITHUB_TOKEN / GH_MCP_BEARER_TOKEN from the caller's
+  environment are stripped, so a raw token there never reaches the server
+  process; the only GITHUB_PAT the child sees is the surrogate above.
 - OPENOBSERVE_* are stripped: observability/telemetry stays off.
 - NO_PROXY entries containing ':' (bare or bracketed IPv6) are dropped;
   httpx's NO_PROXY parser crashes on them at server startup
@@ -53,6 +61,8 @@ STRIP_ENV = (
     "OPENOBSERVE_AUTH_TOKEN",
 )
 RPC_TIMEOUT_SECONDS = 60
+DEFAULT_CREDENTIAL = "custom.github-pat"
+DYNAMIC_CREDENTIALS_DIR = "/opt/muse/skills/custom-connector-setup/bin"
 
 
 class GhMcpError(RuntimeError):
@@ -79,8 +89,39 @@ def server_command() -> list[str]:
     )
 
 
-def child_env() -> dict[str, str]:
+def auth_surrogate() -> tuple[str | None, str | None]:
+    """(surrogate, credential name) or (None, None) when unavailable.
+
+    The surrogate is an ``hsurr:`` placeholder, not the real token; it is
+    only swapped in on approved egress to the credential's registered
+    host (api.github.com). Never print or log the returned value.
+    """
+    if os.environ.get("GH_MCP_NO_AUTH", "").strip() in ("1", "true", "yes"):
+        return None, None
+    credential = os.environ.get("GH_MCP_CREDENTIAL", "").strip() or DEFAULT_CREDENTIAL
+    try:
+        if DYNAMIC_CREDENTIALS_DIR not in sys.path:
+            sys.path.insert(0, DYNAMIC_CREDENTIALS_DIR)
+        from dynamic_credentials import dynamic_credential_entry
+
+        entry = dynamic_credential_entry(credential)
+    except Exception as error:  # authd missing, credential not registered, ...
+        print(f"warning: no surrogate for {credential} ({error}); "
+              "running unauthenticated", file=sys.stderr)
+        return None, None
+    if entry.get("placement") != "bearer_header":
+        print(f"warning: credential {credential} is not bearer_header; "
+              "running unauthenticated", file=sys.stderr)
+        return None, None
+    return str(entry["surrogate"]), credential
+
+
+def child_env(use_auth: bool = True) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in STRIP_ENV}
+    if use_auth:
+        surrogate, _credential = auth_surrogate()
+        if surrogate:
+            env["GITHUB_PAT"] = surrogate
     for name in ("NO_PROXY", "no_proxy"):
         if name in env:
             kept = [e.strip() for e in env[name].split(",") if e.strip() and ":" not in e]
@@ -94,7 +135,8 @@ def child_env() -> dict[str, str]:
 
 
 class Client:
-    def __init__(self) -> None:
+    def __init__(self, use_auth: bool = True) -> None:
+        self.use_auth = use_auth
         self.proc = subprocess.Popen(
             server_command(),
             stdin=subprocess.PIPE,
@@ -102,7 +144,7 @@ class Client:
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
-            env=child_env(),
+            env=child_env(use_auth),
         )
         self._lines: queue.Queue[str] = queue.Queue()
         self._stderr: list[str] = []
@@ -183,6 +225,8 @@ def print_result(result: dict) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-auth", action="store_true",
+                        help="run unauthenticated (no surrogate; search_code off)")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="server command, version and allowed tools")
     sub.add_parser("list-tools", help="allowed tools with input schemas")
@@ -204,14 +248,16 @@ def main() -> int:
         command = server_command()
         version = subprocess.run(
             command + ["--version"], capture_output=True, text=True, timeout=120,
-            env=child_env(), check=False,
+            env=child_env(use_auth=False), check=False,
         )
+        surrogate, credential = (None, None) if args.no_auth else auth_surrogate()
         print(json.dumps({
             "command": command,
             "version": version.stdout.strip() or None,
             "pinned": PINNED,
             "allowed_tools": sorted(ALLOWED_TOOLS),
-            "authenticated": False,
+            "authenticated": bool(surrogate),
+            "credential": credential,
         }, indent=2))
         return 0 if version.returncode == 0 else 1
 
@@ -225,7 +271,7 @@ def main() -> int:
         if not isinstance(arguments, dict):
             parser.error("arguments must be a JSON object")
 
-    with Client() as client:
+    with Client(use_auth=not args.no_auth) as client:
         client.initialize()
         if args.command == "list-tools":
             result = client.rpc("tools/list")

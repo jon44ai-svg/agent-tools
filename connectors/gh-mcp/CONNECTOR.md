@@ -7,15 +7,22 @@
   qualifiers (`stars:>500`, `language:`, `topic:`) and `sort: "stars"`.
   It cannot write to GitHub, star/unstar, or see private repositories —
   pair it with the [github-pat](../github-pat/) connector for writes.
-- No credential is needed or passed to the server process. Everything
-  except `search_code` works unauthenticated (GitHub rate limits apply,
-  and they bite fast on a shared egress IP); `search_code` returns the
-  server's "needs a GitHub token" error. That is a deliberate tradeoff in
-  this template: no raw token ever enters the child process environment.
-  If your agent needs code search or higher limits, decide explicitly how
-  the credential reaches the server (secure-vault surrogate for Muse
-  agents, your own secret store otherwise) and change the helper's env
-  stripping on purpose — don't just export a token and hope.
+- Authentication: Muse agents get it for free — the helper fetches a
+  Secure Vault `hsurr:` surrogate for the registered credential named by
+  `GH_MCP_CREDENTIAL` (default `custom.github-pat`, the same registration
+  the [github-pat](../github-pat/) connector uses) and passes only that
+  surrogate to the server as `GITHUB_PAT`; the egress proxy swaps in the
+  real token only on approved requests to api.github.com. No raw token
+  enters any process environment, and the user does not re-enter the PAT.
+  That enables `search_code` and the higher authenticated rate limits
+  (unauthenticated limits bite fast on a shared egress IP). General
+  agents without Muse's credential helper fall back to unauthenticated
+  with a stderr warning; everything except `search_code` still works.
+  `--no-auth` / `GH_MCP_NO_AUTH=1` forces unauthenticated. Least
+  privilege note: point `GH_MCP_CREDENTIAL` at a read-only PAT if you
+  have one — with a write-capable PAT, the pinned read-only server code
+  is the control that keeps it from writing, so inspect before updating
+  the pin.
 - Muse setup: copy this folder to
   `~/workspace/custom-connectors/custom.gh-mcp/` (no credential
   registration; `require_auth: false`). General setup: use `bin/gh_mcp.py`
@@ -63,9 +70,10 @@ python3 bin/gh_mcp.py call-tool --name get_pull_request --arguments-file <path-t
 
 ## Environment hygiene (in the helper)
 
-- `GITHUB_PAT`, `GITHUB_TOKEN`, `GH_MCP_BEARER_TOKEN` and `OPENOBSERVE_*`
-  are stripped from the child environment: no raw token reaches the
-  server, and its opt-in OpenObserve observability stays off. Disable
+- Caller `GITHUB_PAT`, `GITHUB_TOKEN`, `GH_MCP_BEARER_TOKEN` and
+  `OPENOBSERVE_*` are stripped from the child environment: the only
+  `GITHUB_PAT` the server sees is the surrogate above, and its opt-in
+  OpenObserve observability stays off. Disable
   tool telemetry at install time, before first run — check what a tool
   phones home before it does.
 - `NO_PROXY` entries containing `:` are dropped. Some environments export
@@ -77,10 +85,12 @@ python3 bin/gh_mcp.py call-tool --name get_pull_request --arguments-file <path-t
 
 ## Verify / recover
 
-- Verified 2026-12-28 against the pin above: `status`, `list-tools`
-  (9 allowed, 3 graph blocked), live `search-repos` sorted by stars,
-  `search_code` token-guidance error, `graph_build` refused. Unit tests
-  for the env hygiene and allowlist live in `tests/test_gh_mcp.py`.
+- Verified 2026-12-28 against the pin above: `status` (authenticated via
+  surrogate), `list-tools` (9 allowed, 3 graph blocked), live
+  `search-repos` sorted by stars, authenticated `search_code`,
+  `--no-auth` `search_code` token-guidance error, `graph_build` refused.
+  Unit tests for the env hygiene, surrogate injection and allowlist live
+  in `tests/test_gh_mcp.py`.
 - Rate limit (HTTP 403): the error states the retry wait — honour it,
   batch and narrow queries instead of retrying in a loop.
 - Hang on initialize: check the `NO_PROXY` note above, then

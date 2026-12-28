@@ -19,6 +19,7 @@ spec.loader.exec_module(gh_mcp)
 class ChildEnvTest(unittest.TestCase):
     def test_strips_credentials_and_observability(self):
         env = {
+            "GH_MCP_NO_AUTH": "1",
             "GITHUB_PAT": "x",
             "GITHUB_TOKEN": "x",
             "GH_MCP_BEARER_TOKEN": "x",
@@ -36,7 +37,7 @@ class ChildEnvTest(unittest.TestCase):
         self.assertEqual(child["KEEP_ME"], "1")
 
     def test_no_proxy_drops_ipv6_entries_keeps_hosts(self):
-        env = {"NO_PROXY": "localhost,127.0.0.1,::1,[::1],example.com",
+        env = {"GH_MCP_NO_AUTH": "1", "NO_PROXY": "localhost,127.0.0.1,::1,[::1],example.com",
                "no_proxy": "::1,[fd00::1]"}
         with tempfile.TemporaryDirectory() as tmp:
             env["GH_MCP_DATA_DIR"] = tmp
@@ -44,6 +45,22 @@ class ChildEnvTest(unittest.TestCase):
                 child = gh_mcp.child_env()
         self.assertEqual(child["NO_PROXY"], "localhost,127.0.0.1,example.com")
         self.assertEqual(child["no_proxy"], "localhost,127.0.0.1")
+
+
+class SurrogateTest(unittest.TestCase):
+    def test_surrogate_injected_as_github_pat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"GH_MCP_DATA_DIR": tmp, "GITHUB_PAT": "raw-must-not-pass"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(
+                        gh_mcp, "auth_surrogate",
+                        return_value=("hsurr:test", "custom.github-pat")):
+                child = gh_mcp.child_env()
+        self.assertEqual(child["GITHUB_PAT"], "hsurr:test")
+
+    def test_no_auth_env_disables_surrogate(self):
+        with mock.patch.dict(os.environ, {"GH_MCP_NO_AUTH": "1"}, clear=True):
+            self.assertEqual(gh_mcp.auth_surrogate(), (None, None))
 
 
 class AllowlistTest(unittest.TestCase):

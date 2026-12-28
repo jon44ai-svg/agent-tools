@@ -1,7 +1,7 @@
 # Connectors
 
 Reusable connector templates for agents that need service access without a
-built-in integration. The credential connectors have two auth modes, same scripts; gh-mcp needs no credential:
+built-in integration. The credential connectors have two auth modes, same scripts; gh-mcp reuses the github-pat credential via surrogate:
 
 - **Muse agents**: register the credential through Muse's secure
   connection flow (`credentials.request_api_access`, api_key, bearer header).
@@ -14,7 +14,7 @@ built-in integration. The credential connectors have two auth modes, same script
 | Connector | What it does |
 |---|---|
 | [github-pat](github-pat/) | GitHub REST API: whoami, repo, create-pr, generic request; `push_branch.py` pushes a local branch via the Git Data API (SHA-exact, refuses non-fast-forward) when raw `git push` can't use the stored token; `github_release.py` creates a release and uploads assets (`--owner --repo --tag --name --notes-file --asset … [--draft]`), reading back before any retry and verifying asset digests reported by the API (Muse credential must also allow `uploads.github.com`, or use `GITHUB_TOKEN`) |
-| [gh-mcp](gh-mcp/) | Read-only public-GitHub search/read via the pinned raystyle/gh-mcp MCP server: repositories by stars/qualifiers, commits, issues, PRs, files. No credential passed to the server; `search_code` stays off until you deliberately wire one |
+| [gh-mcp](gh-mcp/) | Read-only public-GitHub search/read via the pinned raystyle/gh-mcp MCP server: repositories by stars/qualifiers, commits, issues, PRs, files. Authenticated via Secure Vault surrogate (no raw token in env), so `search_code` and higher rate limits work; unauthenticated fallback for general agents |
 | [github-lfs](github-lfs/) | Git LFS batch API upload + download-check; pre-signed hrefs get file bytes with no credential header |
 | [google-colab](google-colab/) | Google Colab tunnel API (list/assign/exec/unassign) + hosted MCP client, user-owned OAuth client; unofficial surface, domain-boundary and dead-route notes included |
 
