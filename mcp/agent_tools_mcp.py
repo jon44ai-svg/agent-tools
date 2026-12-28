@@ -8,7 +8,7 @@ Run from the repo root:
 
 Tools: secret_scan, estimate_predict, estimate_record, estimate_stats,
 kanban_count, kanban_next_id, kanban_check_refill, contrast_check,
-grill_template. Logic is imported from ../scripts/ so CLI and MCP
+warm_path_check, catalog_search, grill_template. Logic is imported from ../scripts/ so CLI and MCP
 never drift. See mcp/README.md for client configuration snippets.
 
 This is a local stdio server: it runs with the launching client's
@@ -27,7 +27,7 @@ from pathlib import Path
 from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 # Protocol versions this server speaks, oldest first. On initialize we
 # reply with the client's version when supported, else the latest we
 # support, per the MCP version-negotiation spec.
@@ -58,6 +58,7 @@ secret_scan = _load("secret_scan")
 estimate = _load("estimate")
 kanban = _load("kanban")
 contrast = _load("contrast")
+warm_path_check = _load("warm_path_check")
 
 
 def _tool(name: str, description: str, properties: dict,
@@ -169,6 +170,27 @@ TOOLS = [
                                   "all_pass (default 'AA')"}},
     ),
     _tool(
+        "warm_path_check",
+        "Classify build-log text as warm/cold/unknown from cache "
+        "markers (UP-TO-DATE/FROM-CACHE vs executed tasks). "
+        "Unverified heuristic: marker wording varies by build tool; "
+        "check the returned evidence lines.",
+        {"log_text": {"type": "string",
+                      "description": "Build log text to classify"}},
+        required=["log_text"],
+    ),
+    _tool(
+        "catalog_search",
+        "Search this repo's catalog.json (skills, connectors, scripts, "
+        "docs, templates, artifacts, MCP tools) by keywords; every "
+        "word must match name/kind/path/description.",
+        {"query": {"type": "string",
+                   "description": "Keywords, e.g. 'termux skill'"},
+         "limit": {"type": "integer",
+                   "description": "Max results (default 20)"}},
+        required=["query"],
+    ),
+    _tool(
         "grill_template",
         "Format clarifying questions as a numbered grill with "
         "bracketed defaults (reply 'y' accepts all).",
@@ -225,6 +247,27 @@ def _contrast_check(args: dict) -> str:
     }, indent=2)
 
 
+def catalog_search(query: str, limit: int = 20) -> dict:
+    """Keyword search over the repo catalog.json (all words must match)."""
+    words = query.lower().split()
+    if not words:
+        raise ValueError("catalog_search needs a non-empty query")
+    catalog = json.loads((ROOT / "catalog.json").read_text(
+        encoding="utf-8"))
+    items = catalog.get("items", []) if isinstance(catalog, dict) else []
+    matches = []
+    for item in items:
+        haystack = " ".join(str(item.get(k, "")) for k in
+                            ("name", "kind", "path", "description"))
+        if all(word in haystack.lower() for word in words):
+            matches.append({k: item.get(k) for k in
+                            ("name", "kind", "path", "description")})
+    # Exact-name matches first, then catalog order.
+    matches.sort(key=lambda m: str(m["name"]).lower() != query.lower())
+    return {"query": query, "count": len(matches),
+            "items": matches[:max(0, limit)]}
+
+
 def call_tool(name: str, args: dict) -> str:
     """Dispatch a tool call; return text content. Raises on bad input."""
     if name == "secret_scan":
@@ -266,6 +309,14 @@ def call_tool(name: str, args: dict) -> str:
         return json.dumps(result, indent=2)
     if name == "contrast_check":
         return _contrast_check(args)
+    if name == "warm_path_check":
+        return json.dumps(
+            warm_path_check.classify(str(args["log_text"])), indent=2)
+    if name == "catalog_search":
+        return json.dumps(catalog_search(
+            str(args["query"]),
+            int(args["limit"]) if args.get("limit") is not None else 20),
+            indent=2)
     if name == "grill_template":
         return grill_template(str(args["topic"]), list(args["questions"]))
     raise ValueError(f"unknown tool: {name}")

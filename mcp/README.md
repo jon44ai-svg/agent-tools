@@ -17,6 +17,8 @@ Calling an unknown tool returns JSON-RPC error `-32602`.
 
 ## Tools
 
+11 tools:
+
 | Tool | Arguments | Returns | Read-only |
 | --- | --- | --- | --- |
 | `secret_scan` | `paths?: string[]` (default `["."]`) | `path:line: pattern-name` hits, never secret values | yes |
@@ -27,6 +29,8 @@ Calling an unknown tool returns JSON-RPC error `-32602`.
 | `kanban_next_id` | `path: string`, `prefix?: string` (default `"s"`) | Next free `<prefix><n>` id | yes |
 | `kanban_check_refill` | `path: string`, `threshold?: number` (10), `target?: number` (100), `status?: string` (`"todo"`) | `{refill_due, current, needed, message, ...}` | yes |
 | `contrast_check` | `pairs?: {name?, fg, bg}[]` **or** `fg`+`bg` (+`name?`), `level?: "AA" \| "AA-large" \| "AAA" \| "AAA-large"` (default `"AA"`) | `{level, all_pass, pairs: [{ratio, aa_normal, aa_large, aaa_normal, aaa_large, passes_level, ...}]}` — WCAG 2.x only, no APCA | yes |
+| `warm_path_check` | `log_text: string` | `{verdict, markers, evidence, reason}` — warm/cold/unknown build-log classification (unverified heuristic) | yes |
+| `catalog_search` | `query: string`, `limit?: number` (20) | `{query, count, items: [{name, kind, path, description}]}` from this repo's `catalog.json` | yes |
 | `grill_template` | `topic: string`, `questions: (string \| {question, default})[]` | Numbered clarifying questions with bracketed defaults | yes |
 
 Read-only is also advertised per tool via the MCP `readOnlyHint`

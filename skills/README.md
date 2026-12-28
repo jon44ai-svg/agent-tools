@@ -26,6 +26,8 @@ Reusable agent skills: short, trigger-first playbooks (`SKILL.md` with `name` + 
 | [repo-cloning](repo-cloning/SKILL.md) | Cloning a repository | Example agreement: gix, default branch only first, restore fetch refspec, fetch other branches later |
 | [termux-on-device-work](termux-on-device-work/SKILL.md) | Commands/scripts for Termux on an Android phone; on-device builds/benchmarks | Preflight the real device, budget memory, pin backends, verify artifacts, labelled handovers |
 | [termux-python-native-deps](termux-python-native-deps/SKILL.md) | Python ML/audio dependencies in Termux | No PyPI Android wheels: Termux packages + uv system-site venv, `--no-deps` one-by-one, stubbing, no phone source compiles |
+| [multi-agent-coordination](multi-agent-coordination/SKILL.md) | Several agents share one board/repo/queue; handoffs and relayed questions | Claim-first rows, never edit others' claims, fresh superseding handoff packets, ground-truth relay answers, reconcile on publish |
+| [hypothesis-driven-experiments](hypothesis-driven-experiments/SKILL.md) | Benchmarks/experiments/spikes whose result decides something | Pre-register ## Hypotheses with pass lines, ## Hypotheses checked after, failed hypothesis is a finding, not done without the checked section |
 
 ## Install
 

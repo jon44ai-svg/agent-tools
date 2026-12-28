@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayesian estimate calculator</title>
+<style>
+  :root{--bg:#f6f6f4;--surface:#fff;--text:#1c1c1a;--muted:#5c5c58;--border:#d8d8d2;--accent:#2456c8;--on-accent:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#171715;--surface:#222220;--text:#f0f0ec;--muted:#a8a8a2;--border:#3a3a36;--accent:#7aa2ff;--on-accent:#101828}}
+  *{box-sizing:border-box} body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+  main{max-width:640px;margin:0 auto;display:grid;gap:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+  h1{font-size:20px;margin:0} p{color:var(--muted);margin:6px 0 0}
+  label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+  input{padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;width:100%}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}
+  button{padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:15px;cursor:pointer}
+  button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .big{font-size:30px;font-weight:700} .muted{color:var(--muted)}
+  @media (max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Bayesian estimate calculator</h1>
+    <p>Same math as <code>scripts/estimate.py</code>: log(actual/predicted) per task class, weak prior, adjusted median + 80% interval. Offline; history stays in this browser.</p>
+  </div>
+  <div class="card">
+    <div class="grid">
+      <label>Raw median estimate<input id="median" type="number" min="0" step="any" value="60"></label>
+      <label>Task class<input id="cls" type="text" value="coding"></label>
+    </div>
+    <div id="rows"></div>
+    <div class="row"><button id="add" type="button">Add history row</button>
+    <button id="copy" class="primary" type="button">Copy JSON</button><span id="msg" class="muted" aria-live="polite"></span></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <div class="muted">Adjusted median</div><div class="big" id="adj">–</div>
+    <div id="detail" class="muted"></div>
+  </div>
+</main>
+<script>
+"use strict";
+const MU0=0,SIGMA0=0.7,PSEUDO=2,Z80=1.2815515655446004;
+const $=id=>document.getElementById(id);
+let rows=JSON.parse(localStorage.getItem("estimate-rows")||"[]");
+function posterior(ratios){
+  const n=ratios.length; if(!n) return [MU0,SIGMA0];
+  const mean=ratios.reduce((a,b)=>a+b,0)/n;
+  const mu=(PSEUDO*MU0+n*mean)/(PSEUDO+n);
+  let sampleVar;
+  if(n>=2){sampleVar=ratios.reduce((a,r)=>a+(r-mean)**2,0)/(n-1);}else{sampleVar=SIGMA0**2;}
+  const v=(PSEUDO*SIGMA0**2+n*sampleVar)/(PSEUDO+n);
+  return [mu,Math.sqrt(v*(1+1/(PSEUDO+n)))];
+}
+function predict(median,ratios){
+  const [mu,sigma]=posterior(ratios), adj=median*Math.exp(mu);
+  const r2=x=>Math.round(x*100)/100, r4=x=>Math.round(x*10000)/10000;
+  return {raw_median:median,adjusted_median:r2(adj),
+    interval_80:[r2(adj*Math.exp(-Z80*sigma)),r2(adj*Math.exp(Z80*sigma))],
+    multiplier:r4(Math.exp(mu)),sigma:r4(sigma),n_history:ratios.length};
+}
+function render(){
+  const box=$("rows"); box.innerHTML="";
+  rows.forEach((row,i)=>{
+    const d=document.createElement("div"); d.className="row";
+    d.innerHTML=`<label>Predicted<input type="number" min="0" step="any" value="${row.predicted}"></label>
+      <label>Actual<input type="number" min="0" step="any" value="${row.actual}"></label>
+      <button type="button" aria-label="Remove row">Remove</button>`;
+    const [p,a]=d.querySelectorAll("input");
+    p.oninput=()=>{row.predicted=parseFloat(p.value);save();};
+    a.oninput=()=>{row.actual=parseFloat(a.value);save();};
+    d.querySelector("button").onclick=()=>{rows.splice(i,1);save();render();};
+    box.appendChild(d);
+  });
+  compute();
+}
+function save(){localStorage.setItem("estimate-rows",JSON.stringify(rows));compute();}
+function current(){
+  const median=parseFloat($("median").value);
+  const ratios=rows.filter(r=>r.predicted>0&&r.actual>0).map(r=>Math.log(r.actual/r.predicted));
+  return (median>0)?predict(median,ratios):null;
+}
+function compute(){
+  const out=current();
+  if(!out){$("adj").textContent="–";$("detail").textContent="Enter a positive median.";return;}
+  $("adj").textContent=out.adjusted_median;
+  $("detail").textContent=`80% interval ${out.interval_80[0]} – ${out.interval_80[1]} · multiplier ${out.multiplier} · sigma ${out.sigma} · n=${out.n_history}`;
+}
+$("add").onclick=()=>{rows.push({predicted:60,actual:60});save();render();};
+$("median").oninput=compute; $("cls").oninput=compute;
+$("copy").onclick=async()=>{
+  const out=current(); if(!out) return;
+  const payload={class:$("cls").value,...out,
+    history:rows.filter(r=>r.predicted>0&&r.actual>0)
+      .map(r=>({class:$("cls").value,predicted:r.predicted,actual:r.actual}))};
+  try{await navigator.clipboard.writeText(JSON.stringify(payload,null,2));$("msg").textContent="Copied";}
+  catch(e){$("msg").textContent="Copy failed";}
+};
+render();
+</script>
+</body>
+</html>

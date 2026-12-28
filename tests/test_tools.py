@@ -212,7 +212,8 @@ class McpTest(unittest.TestCase):
         self.assertEqual(tool_names, {
             "secret_scan", "estimate_predict", "estimate_record",
             "estimate_stats", "kanban_count", "kanban_next_id",
-            "kanban_check_refill", "contrast_check", "grill_template"})
+            "kanban_check_refill", "contrast_check", "warm_path_check",
+            "catalog_search", "grill_template"})
         # Only estimate_record writes; everything else is read-only.
         for tool in tools:
             self.assertEqual(

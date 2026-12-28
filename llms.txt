@@ -18,6 +18,8 @@
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills ephemeral-remote-compute --apply
 - [felt-first-iteration](skills/felt-first-iteration/SKILL.md): Use when building anything the user will touch, see, hear, or install — ordering fixes, shipping test builds, handling bug reports with screenshots/video/logs, or deciding architecture by device feel
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills felt-first-iteration --apply
+- [hypothesis-driven-experiments](skills/hypothesis-driven-experiments/SKILL.md): Use before running any benchmark, experiment, spike, or A/B comparison whose result will decide something: pre-register hypotheses, then check them against measured results before marking the work done
+  Install: python3 scripts/install.py --harness muse|claude-code|generic --skills hypothesis-driven-experiments --apply
 - [live-deploy-version-truth](skills/live-deploy-version-truth/SKILL.md): Use when shipping a PWA/web app or its localhost companion — bump one version source, verify the deploy run and the live version string, bust service-worker caches, and keep PWA and companion versions in sync with safe self-update
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills live-deploy-version-truth --apply
 - [long-job-heartbeat-checkpoint-logs](skills/long-job-heartbeat-checkpoint-logs/SKILL.md): Use when building any job that runs minutes on phone/browser — progress heartbeat, OPFS/IndexedDB checkpoint + auto-resume, cancel, bounded logs, and Share/Copy log-export fallbacks that never fail silently
@@ -26,6 +28,8 @@
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills marketplace-haggle-ladder --apply
 - [model-registry-engine-routing](skills/model-registry-engine-routing/SKILL.md): Use when an app routes model ids to multiple engines/backends — one registry as source of truth, explicit id-to-engine dispatch, unknown ids fail loud, and imported model entries validated against engine capabilities
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills model-registry-engine-routing --apply
+- [multi-agent-coordination](skills/multi-agent-coordination/SKILL.md): Use when several agents (or an agent plus humans) share one task board, repo, or queue: claiming work, handing off between agents, relaying questions through a human, or reconciling board state on publish
+  Install: python3 scripts/install.py --harness muse|claude-code|generic --skills multi-agent-coordination --apply
 - [no-nonsense-decision-tools](skills/no-nonsense-decision-tools/SKILL.md): Use when building any tool, page, board, or prompt whose job is the user making quick judgements — classification, prioritization, approval, picking between options
   Install: python3 scripts/install.py --harness muse|claude-code|generic --skills no-nonsense-decision-tools --apply
 - [parallel-waves-and-estimation](skills/parallel-waves-and-estimation/SKILL.md): Use when executing any large task — staffing subagents, organizing waves/milestones/batches, estimating duration, tracking on a kanban, or shipping through a verification gate
@@ -64,6 +68,8 @@
 
 ## scripts
 
+- [bench_interleaved](scripts/bench_interleaved.py): Interleaved A/B benchmark harness. Stdlib only.
+  Install: run from a clone: python3 scripts/bench_interleaved.py --help
 - [build_catalog](scripts/build_catalog.py): Generate catalog.json + llms.txt from the repo tree. Stdlib only.
   Install: run from a clone: python3 scripts/build_catalog.py --help
 - [contrast](scripts/contrast.py): WCAG 2.x color-contrast checker. Stdlib only, no network.
@@ -84,9 +90,13 @@
   Install: run from a clone: python3 scripts/validate_repo.py --help
 - [wait_for](scripts/wait_for.py): Wait for a condition inside one process, so the agent makes one call.
   Install: run from a clone: python3 scripts/wait_for.py --help
+- [warm_path_check](scripts/warm_path_check.py): Classify a build log as warm / cold / unknown from cache markers.
+  Install: run from a clone: python3 scripts/warm_path_check.py --help
 
 ## mcp-tools
 
+- [catalog_search](mcp/agent_tools_mcp.py): Search this repo's catalog.json (skills, connectors, scripts, docs, templates, artifacts, MCP tools) by keywords; every word must match name/kind/path/description.
+  Install: python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md
 - [contrast_check](mcp/agent_tools_mcp.py): WCAG 2.x contrast check for hex color pairs: ratio plus AA/AAA pass for normal and large text. Pass 'pairs' ([{name?, fg, bg}]) or a single fg/bg. Colors are #rgb or #rrggbb, '#' optional.
   Install: python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md
 - [estimate_predict](mcp/agent_tools_mcp.py): Bayesian lognormal duration estimate: adjusted median + 80% interval from per-class history.
@@ -105,18 +115,32 @@
   Install: python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md
 - [secret_scan](mcp/agent_tools_mcp.py): Scan files/dirs for likely secrets. Returns path:line + pattern name, never secret values.
   Install: python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md
+- [warm_path_check](mcp/agent_tools_mcp.py): Classify build-log text as warm/cold/unknown from cache markers (UP-TO-DATE/FROM-CACHE vs executed tasks). Unverified heuristic: marker wording varies by build tool; check the returned evidence lines.
+  Install: python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md
 
 ## docs
 
+- [UNVERIFIED](docs/UNVERIFIED.md): Unverified surfaces — index — 1. Banner at the top: UNVERIFIED, then claim / evidence / verify recipe / risks. No banner, no merge. 2. Evidence is what was actually observed, labelled by machine/context; inference is labelled inference. 3. No personal data, real codes, hashes, or URLs with IDs — generic values and placeholders only, same as the rest of the repo. 4. When verified, move the claim into the relevant doc/skill, delete or update the unverified doc, and update this index in the same change.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [agent-time-audit](docs/agent-time-audit.md): Agent time audit: where the hours actually go — How to audit where an agent system's time goes — tool calls vs model generation vs waiting — and the wait strategies that follow from it. Companion to lean-context-mode.md, which covers the token side of the same problem.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [android-llm-speedup](docs/research/android-llm-speedup.md): Speeding up small LLMs on Android — Dimensity 7050-class SoCs — research snapshot (2026-12) — A device of this class is already near the practical CPU optimum for a 0.6B dense model: ~24.5 tok/s decode implies roughly 9–10 GB/s effective weight traffic (0.6B × ~4.8 bpw ≈ 0.36 GB/token-read) against ~17 GB/s LPDDR4X peak, the rest lost to KV/attention, dequant, barriers and non-weight traffic. Remaining wins, in order: (1) confirm build actually uses dotprod/repack and split prefill/decode threads + affinity (potentially large if build is generic, small if already native); (2) Q4_0-style repack-friendly quant for prefill (+40–70% pp, +4–17% tg, ~2× KL cost) or a mixed recipe keeping head/embeddings higher; (3) prompt/KV prefix reuse — the biggest *perceived* win in chat/agent use, zero quality cost; (4) lower active bytes via MoE/low-bit experts (Marco 2-bit) — but expect prefill and RAM pressure to hurt on 8 GB, and decode probably *below* the Qwen3-0.6B data-point number despite similar active params; (5) n-gram speculation only for repetitive/code/edit workloads. GPU (Vulkan/OpenCL), NPU (APU 550), MLC, ONNX, ncnn: not worth it on this SoC. LiteRT-LM GPU and MNN are the only alternative engines with a plausible prefill win, and neither has published Dimensity-7050-class numbers beating a well-built llama.cpp; both need model conversion.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [apca-mcp-routes](docs/unverified/apca-mcp-routes.md): APCA via third-party color MCP servers — Hosted color-tool MCP servers exist that report APCA Lc (perceptual contrast) alongside WCAG ratios, so an agent can audit a palette against both models without implementing APCA itself. Implementing APCA locally is deliberately avoided here: its constants/licensing are restrictive (see NOTICE.md), so a hosted/official route is the compliant path.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [colab-narrow-scopes](docs/unverified/colab-narrow-scopes.md): Colab connector with narrowed OAuth scopes — The Colab hosted MCP endpoint and/or tunnel API work with a subset of the verified scopes — plausibly auth/colaboratory alone for MCP, and without cloud-platform / drive.file / profile scopes for tunnel use — reducing the consent surface a user must grant.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [import-into-your-agent](docs/import-into-your-agent.md): Import this toolkit into your agent — This repository is a shared toolbox for agents — Muse agents, Claude Code, and any other agent harness — and the humans who work with them. Nothing here is magic: docs that encode working agreements, templates that make state durable, scripts that automate the bookkeeping, and small standalone tools. Import what fits; re-agree the rest with your user.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [large-file-transfer](docs/unverified/large-file-transfer.md): Moving multi-GB files between ephemeral runtime and phone — A multi-GB artifact (build cache, model, archive) can move between an ephemeral cloud runtime and a phone by either:
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [lean-context-mode](docs/lean-context-mode.md): Lean context mode — How to run many subagents (or many sessions) without spending most of your budget re-reading context. Written for Muse agents, but the rules apply to any agent harness that spawns child agents, forks conversations, or replays history into each new session.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [multi-agent-coordination](docs/multi-agent-coordination.md): Multi-agent coordination: claims, handoffs, and board hygiene — A longer guide to running several agents — different harnesses, models, or sessions, often relayed through one human — on one body of work without duplicated effort, overwritten rows, or stale decisions. The short playbook is the multi-agent-coordination skill; this doc adds the mechanics. Thresholds and counts below are examples to re-agree with your user and the other agents.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [queue-and-kanban](docs/queue-and-kanban.md): Queue and kanban: an append-only JSONL board — A task board that multiple agents (and humans) can share through a git repository without a server, a database, or merge conflicts. Two files:
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [termux-on-device](docs/unverified/termux-on-device.md): Termux scripts on a real device — These work on a real Termux install:
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [termux-python-native-deps](docs/termux-python-native-deps.md): Python native dependencies in Termux (Android): the working recipe — How to run a Python package with heavy native dependencies (torch, onnxruntime, numba/llvmlite, scikit-learn, …) inside Termux on Android, distilled from a multi-step on-device install that eventually worked. Template: templates/termux-idempotent-installer.zsh. Runner with step-split logs: scripts/termux/run-latest.zsh.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
@@ -129,6 +153,8 @@
 
 ## templates
 
+- [BENCHMARK](templates/BENCHMARK.md): Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills.
+  Install: copy templates/BENCHMARK.md into your project and fill it in
 - [DECISIONS](templates/DECISIONS.md): Append-only. Never edit or delete an entry; supersede it with a new timestamped entry that references the old one. Record open/unresolved dilemmas and the agent's priors too — a prior written down can be checked against reality later; a prior remembered cannot.
   Install: copy templates/DECISIONS.md into your project and fill it in
 - [GRILL](templates/GRILL.md): Plan first, then grill only on choices that change the shape of the work. Number the questions; put a recommended default in [brackets] on each, so a single "yes" accepts all and exceptions are carved out by number ("except 3 and 5, yes for the rest").
@@ -156,5 +182,7 @@
 
 - [contrast-checker](artifacts/contrast-checker.html): WCAG contrast checker
   Install: open artifacts/contrast-checker.html in a browser (single file, offline, no external requests)
+- [estimate-calculator](artifacts/estimate-calculator.html): Bayesian estimate calculator
+  Install: open artifacts/estimate-calculator.html in a browser (single file, offline, no external requests)
 - [no-nonsense-classifier](artifacts/no-nonsense-classifier.html): No-nonsense classifier
   Install: open artifacts/no-nonsense-classifier.html in a browser (single file, offline, no external requests)

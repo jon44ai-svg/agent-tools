@@ -12,7 +12,9 @@ under `research/` are dated — re-verify before relying on them.
 | [lean-context-mode.md](lean-context-mode.md) | Running many subagents/sessions without spending the budget re-reading context |
 | [agent-time-audit.md](agent-time-audit.md) | Auditing where agent time goes (tools vs model vs waiting); wait strategies that don't burn iterations |
 | [queue-and-kanban.md](queue-and-kanban.md) | Append-only JSONL task board shared through git: last line per id wins, claims, refill floor |
+| [multi-agent-coordination.md](multi-agent-coordination.md) | Several agents on one board/repo: claim-first protocol, handoff packet checklist, relayed questions, wrap notes, board hygiene |
 | [verification-gates.md](verification-gates.md) | Pre-registered predictions, labelled benchmarks, verified downloads, "done" meaning verified on the real target |
+| [UNVERIFIED.md](UNVERIFIED.md) | Index of unverified surfaces: claim, evidence, and the recipe that would verify each |
 | [termux-python-native-deps.md](termux-python-native-deps.md) | Python native deps in Termux/Android: no PyPI Android wheels for torch/onnxruntime → Termux packages + uv `--system-site-packages` + `--no-deps` one-by-one, TUR wheels, stubs, failure table |
 | [warm-incremental-builds.md](warm-incremental-builds.md) | Warm incremental builds on a phone/slow builder: persistent tree, changed-files-only sync, gated warm path, verify-from-log checklist |
 

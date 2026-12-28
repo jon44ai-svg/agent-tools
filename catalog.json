@@ -9,6 +9,13 @@
       "install": "open artifacts/contrast-checker.html in a browser (single file, offline, no external requests)"
     },
     {
+      "name": "estimate-calculator",
+      "kind": "artifact",
+      "path": "artifacts/estimate-calculator.html",
+      "description": "Bayesian estimate calculator",
+      "install": "open artifacts/estimate-calculator.html in a browser (single file, offline, no external requests)"
+    },
+    {
       "name": "no-nonsense-classifier",
       "kind": "artifact",
       "path": "artifacts/no-nonsense-classifier.html",
@@ -51,6 +58,13 @@
       "install": "copy connectors/lean-context/ to ~/workspace/custom-connectors/custom.lean-context/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
     },
     {
+      "name": "UNVERIFIED",
+      "kind": "doc",
+      "path": "docs/UNVERIFIED.md",
+      "description": "Unverified surfaces — index — 1. Banner at the top: UNVERIFIED, then claim / evidence / verify recipe / risks. No banner, no merge. 2. Evidence is what was actually observed, labelled by machine/context; inference is labelled inference. 3. No personal data, real codes, hashes, or URLs with IDs — generic values and placeholders only, same as the rest of the repo. 4. When verified, move the claim into the relevant doc/skill, delete or update the unverified doc, and update this index in the same change.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
       "name": "agent-time-audit",
       "kind": "doc",
       "path": "docs/agent-time-audit.md",
@@ -65,10 +79,31 @@
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
     },
     {
+      "name": "apca-mcp-routes",
+      "kind": "doc",
+      "path": "docs/unverified/apca-mcp-routes.md",
+      "description": "APCA via third-party color MCP servers — Hosted color-tool MCP servers exist that report APCA Lc (perceptual contrast) alongside WCAG ratios, so an agent can audit a palette against both models without implementing APCA itself. Implementing APCA locally is deliberately avoided here: its constants/licensing are restrictive (see NOTICE.md), so a hosted/official route is the compliant path.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "colab-narrow-scopes",
+      "kind": "doc",
+      "path": "docs/unverified/colab-narrow-scopes.md",
+      "description": "Colab connector with narrowed OAuth scopes — The Colab hosted MCP endpoint and/or tunnel API work with a subset of the verified scopes — plausibly auth/colaboratory alone for MCP, and without cloud-platform / drive.file / profile scopes for tunnel use — reducing the consent surface a user must grant.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
       "name": "import-into-your-agent",
       "kind": "doc",
       "path": "docs/import-into-your-agent.md",
       "description": "Import this toolkit into your agent — This repository is a shared toolbox for agents — Muse agents, Claude Code, and any other agent harness — and the humans who work with them. Nothing here is magic: docs that encode working agreements, templates that make state durable, scripts that automate the bookkeeping, and small standalone tools. Import what fits; re-agree the rest with your user.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "large-file-transfer",
+      "kind": "doc",
+      "path": "docs/unverified/large-file-transfer.md",
+      "description": "Moving multi-GB files between ephemeral runtime and phone — A multi-GB artifact (build cache, model, archive) can move between an ephemeral cloud runtime and a phone by either:",
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
     },
     {
@@ -79,10 +114,24 @@
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
     },
     {
+      "name": "multi-agent-coordination",
+      "kind": "doc",
+      "path": "docs/multi-agent-coordination.md",
+      "description": "Multi-agent coordination: claims, handoffs, and board hygiene — A longer guide to running several agents — different harnesses, models, or sessions, often relayed through one human — on one body of work without duplicated effort, overwritten rows, or stale decisions. The short playbook is the multi-agent-coordination skill; this doc adds the mechanics. Thresholds and counts below are examples to re-agree with your user and the other agents.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
       "name": "queue-and-kanban",
       "kind": "doc",
       "path": "docs/queue-and-kanban.md",
       "description": "Queue and kanban: an append-only JSONL board — A task board that multiple agents (and humans) can share through a git repository without a server, a database, or merge conflicts. Two files:",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "termux-on-device",
+      "kind": "doc",
+      "path": "docs/unverified/termux-on-device.md",
+      "description": "Termux scripts on a real device — These work on a real Termux install:",
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
     },
     {
@@ -112,6 +161,13 @@
       "path": "docs/warm-incremental-builds.md",
       "description": "Warm incremental builds on a phone (or any slow builder) — How to stop paying full cold-build price for every version of an app built on-device (Android/Gradle is the worked example; the pattern generalizes to any builder with incremental state). Distilled from a real build pipeline where repeat builds dropped from cold two-phase runs to warm single-invocation runs once the tree stopped being thrown away between versions.",
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
+      "name": "catalog_search",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Search this repo's catalog.json (skills, connectors, scripts, docs, templates, artifacts, MCP tools) by keywords; every word must match name/kind/path/description.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
     },
     {
       "name": "contrast_check",
@@ -175,6 +231,20 @@
       "path": "mcp/agent_tools_mcp.py",
       "description": "Scan files/dirs for likely secrets. Returns path:line + pattern name, never secret values.",
       "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "warm_path_check",
+      "kind": "mcp-tool",
+      "path": "mcp/agent_tools_mcp.py",
+      "description": "Classify build-log text as warm/cold/unknown from cache markers (UP-TO-DATE/FROM-CACHE vs executed tasks). Unverified heuristic: marker wording varies by build tool; check the returned evidence lines.",
+      "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
+    },
+    {
+      "name": "bench_interleaved",
+      "kind": "script",
+      "path": "scripts/bench_interleaved.py",
+      "description": "Interleaved A/B benchmark harness. Stdlib only.",
+      "install": "run from a clone: python3 scripts/bench_interleaved.py --help"
     },
     {
       "name": "build_catalog",
@@ -247,6 +317,13 @@
       "install": "run from a clone: python3 scripts/wait_for.py --help"
     },
     {
+      "name": "warm_path_check",
+      "kind": "script",
+      "path": "scripts/warm_path_check.py",
+      "description": "Classify a build log as warm / cold / unknown from cache markers.",
+      "install": "run from a clone: python3 scripts/warm_path_check.py --help"
+    },
+    {
       "name": "benchmark-comparison-truth",
       "kind": "skill",
       "path": "skills/benchmark-comparison-truth/SKILL.md",
@@ -282,6 +359,13 @@
       "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills felt-first-iteration --apply"
     },
     {
+      "name": "hypothesis-driven-experiments",
+      "kind": "skill",
+      "path": "skills/hypothesis-driven-experiments/SKILL.md",
+      "description": "Use before running any benchmark, experiment, spike, or A/B comparison whose result will decide something: pre-register hypotheses, then check them against measured results before marking the work done",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills hypothesis-driven-experiments --apply"
+    },
+    {
       "name": "live-deploy-version-truth",
       "kind": "skill",
       "path": "skills/live-deploy-version-truth/SKILL.md",
@@ -308,6 +392,13 @@
       "path": "skills/model-registry-engine-routing/SKILL.md",
       "description": "Use when an app routes model ids to multiple engines/backends — one registry as source of truth, explicit id-to-engine dispatch, unknown ids fail loud, and imported model entries validated against engine capabilities",
       "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills model-registry-engine-routing --apply"
+    },
+    {
+      "name": "multi-agent-coordination",
+      "kind": "skill",
+      "path": "skills/multi-agent-coordination/SKILL.md",
+      "description": "Use when several agents (or an agent plus humans) share one task board, repo, or queue: claiming work, handing off between agents, relaying questions through a human, or reconciling board state on publish",
+      "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills multi-agent-coordination --apply"
     },
     {
       "name": "no-nonsense-decision-tools",
@@ -385,6 +476,13 @@
       "path": "skills/ui-color-audit/SKILL.md",
       "description": "Use when building, restyling, or reviewing a UI — verify colors against WCAG 2 and APCA best practices with a color MCP or local computation before calling the colors done",
       "install": "python3 scripts/install.py --harness muse|claude-code|generic --skills ui-color-audit --apply"
+    },
+    {
+      "name": "BENCHMARK",
+      "kind": "template",
+      "path": "templates/BENCHMARK.md",
+      "description": "Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills.",
+      "install": "copy templates/BENCHMARK.md into your project and fill it in"
     },
     {
       "name": "DECISIONS",

@@ -8,6 +8,7 @@ attachment or commit to a repo.
 | Artifact | What |
 |---|---|
 | [contrast-checker.html](contrast-checker.html) | WCAG 2.x contrast checker: live ratio, AA/AAA pass/fail, saved pairs, JSON export for `scripts/contrast.py --json` |
+| [estimate-calculator.html](estimate-calculator.html) | Bayesian duration estimate: history rows → adjusted median + 80% interval, JSON export; same math as `scripts/estimate.py` (rendering unverified, see docs/UNVERIFIED.md) |
 | [no-nonsense-classifier.html](no-nonsense-classifier.html) | Batch classification with pre-selected proposals, one-tap confirm, JSON export |
 
 ## contrast-checker.html

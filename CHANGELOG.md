@@ -7,6 +7,14 @@ change that makes them.
 
 ## Unreleased
 
+- Unverified layer, labelled as such: `docs/UNVERIFIED.md` index +
+  per-item claim/evidence/verify recipes (APCA MCP routes, Colab narrow
+  scopes, Termux on-device, large-file transfer, plugin packaging,
+  MCP Registry `server.json` draft); multi-agent-coordination +
+  hypothesis-driven-experiments skills (22 total), BENCHMARK template,
+  interleaved bench harness + warm-path classifier (MCP 0.3.0, 11
+  tools incl. catalog_search), estimate-calculator artifact, issue
+  templates.
 - `connectors/lean-context/`: sqz tool-output compression (-44% bench
   log, -65% git log, -47% JSONL measured 2026-12-28, byte-exact expand)
   + octocode local RAG in small-model config (bge-small-quantized,
