@@ -7,6 +7,14 @@ change that makes them.
 
 ## Unreleased
 
+- `connectors/codegraph/`: CodeGraph as a Muse-allowed local connector
+  (`connector.yaml`, `require_auth: false`, no credential flow) with the
+  permission posture written down — local execution allowed, install-time
+  network only (github.com, npm registry), telemetry host never allowed —
+  plus stdlib `bin/codegraph.py` helper that forces
+  `CODEGRAPH_TELEMETRY=0` over any caller env, with tests. Connectors
+  index now also lists lean-context.
+
 - CodeGraph language support, shared as a worked solution:
   `skills/codegraph-language-support/` (23 skills total; measure the
   extension-remap baseline, pin grammar/wasm reproducibly, telemetry

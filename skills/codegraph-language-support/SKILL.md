@@ -130,7 +130,11 @@ the authority for its own tree.
 
 ## Tools
 
-CodeGraph itself, tree-sitter-cli (pinned), and your platform's GitHub
-connector for fork/PR/Actions. No credential is needed for public
-clones; pushing a fork branch uses whatever repository access your
-platform provides, with tokens in secure storage referenced by name only.
+CodeGraph itself — in Muse, through the
+[codegraph connector](../../connectors/codegraph/CONNECTOR.md), whose
+helper forces telemetry off and whose doc carries the allow/never-allow
+permission posture — tree-sitter-cli (pinned), and your platform's
+GitHub connector for fork/PR/Actions. No credential is needed for
+public clones; pushing a fork branch uses whatever repository access
+your platform provides, with tokens in secure storage referenced by
+name only.

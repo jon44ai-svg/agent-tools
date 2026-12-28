@@ -45,7 +45,10 @@ remap on constants and imports and match it elsewhere.
 Telemetry: off on every invocation, always —
 `CODEGRAPH_TELEMETRY=0` in the environment of each CodeGraph command and
 in CI `env:`, plus `codegraph telemetry off`. Indexing a codebase must
-not phone home as a side effect.
+not phone home as a side effect. For Muse agents this is packaged as
+the [codegraph connector](../connectors/codegraph/CONNECTOR.md):
+`require_auth: false`, local execution allowed, install-time network
+only, telemetry host never allowed, helper forces the env var off.
 
 ## Use it before upstream merges
 
