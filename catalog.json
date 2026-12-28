@@ -44,6 +44,13 @@
       "install": "copy connectors/google-colab/ to ~/workspace/custom-connectors/custom.google-colab/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
     },
     {
+      "name": "agent-time-audit",
+      "kind": "doc",
+      "path": "docs/agent-time-audit.md",
+      "description": "Agent time audit: where the hours actually go — How to audit where an agent system's time goes — tool calls vs model generation vs waiting — and the wait strategies that follow from it. Companion to lean-context-mode.md, which covers the token side of the same problem.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
       "name": "android-llm-speedup",
       "kind": "doc",
       "path": "docs/research/android-llm-speedup.md",
@@ -224,6 +231,13 @@
       "path": "scripts/validate_repo.py",
       "description": "Validate this repo's internal consistency. Stdlib only, no network.",
       "install": "run from a clone: python3 scripts/validate_repo.py --help"
+    },
+    {
+      "name": "wait_for",
+      "kind": "script",
+      "path": "scripts/wait_for.py",
+      "description": "Wait for a condition inside one process, so the agent makes one call.",
+      "install": "run from a clone: python3 scripts/wait_for.py --help"
     },
     {
       "name": "benchmark-comparison-truth",

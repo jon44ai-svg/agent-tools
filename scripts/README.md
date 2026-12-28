@@ -8,6 +8,7 @@ Run from a clone of this repo; every script's `--help` is authoritative.
 | [secret_scan.py](secret_scan.py) | Scan files/dirs for likely secrets; reports path:line + pattern, never values | `python3 scripts/secret_scan.py .` |
 | [estimate.py](estimate.py) | Bayesian lognormal duration estimates per task class (predict / record / stats) | `python3 scripts/estimate.py predict --median 30 --class coding` |
 | [kanban.py](kanban.py) | JSONL kanban helper: count by status, refill check, next id | `python3 scripts/kanban.py count .kanban/items.jsonl` |
+| [wait_for.py](wait_for.py) | Wait for a file/command/HTTP condition inside one process, so the agent makes one call instead of a sleep/poll loop (exit 0 met, 124 timeout) | `python3 scripts/wait_for.py file /tmp/done --timeout 300` |
 | [contrast.py](contrast.py) | WCAG 2.x colour-contrast checker (AA/AAA, normal/large); APCA deliberately not reimplemented — see NOTICE.md | `python3 scripts/contrast.py '#111111' '#ffffff'` |
 | [build_catalog.py](build_catalog.py) | Generate `catalog.json` + `llms.txt` from the repo tree (deterministic, sorted) | `python3 scripts/build_catalog.py --check` |
 | [install.py](install.py) | Install skills/connectors into muse / claude-code / generic harnesses; dry-run by default, never overwrites without `--force` | `python3 scripts/install.py --harness muse --skills all` |

@@ -80,6 +80,8 @@
   Install: run from a clone: python3 scripts/secret_scan.py --help
 - [validate_repo](scripts/validate_repo.py): Validate this repo's internal consistency. Stdlib only, no network.
   Install: run from a clone: python3 scripts/validate_repo.py --help
+- [wait_for](scripts/wait_for.py): Wait for a condition inside one process, so the agent makes one call.
+  Install: run from a clone: python3 scripts/wait_for.py --help
 
 ## mcp-tools
 
@@ -104,6 +106,8 @@
 
 ## docs
 
+- [agent-time-audit](docs/agent-time-audit.md): Agent time audit: where the hours actually go — How to audit where an agent system's time goes — tool calls vs model generation vs waiting — and the wait strategies that follow from it. Companion to lean-context-mode.md, which covers the token side of the same problem.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [android-llm-speedup](docs/research/android-llm-speedup.md): Speeding up small LLMs on Android — Dimensity 7050-class SoCs — research snapshot (2026-12) — A device of this class is already near the practical CPU optimum for a 0.6B dense model: ~24.5 tok/s decode implies roughly 9–10 GB/s effective weight traffic (0.6B × ~4.8 bpw ≈ 0.36 GB/token-read) against ~17 GB/s LPDDR4X peak, the rest lost to KV/attention, dequant, barriers and non-weight traffic. Remaining wins, in order: (1) confirm build actually uses dotprod/repack and split prefill/decode threads + affinity (potentially large if build is generic, small if already native); (2) Q4_0-style repack-friendly quant for prefill (+40–70% pp, +4–17% tg, ~2× KL cost) or a mixed recipe keeping head/embeddings higher; (3) prompt/KV prefix reuse — the biggest *perceived* win in chat/agent use, zero quality cost; (4) lower active bytes via MoE/low-bit experts (Marco 2-bit) — but expect prefill and RAM pressure to hurt on 8 GB, and decode probably *below* the Qwen3-0.6B data-point number despite similar active params; (5) n-gram speculation only for repetitive/code/edit workloads. GPU (Vulkan/OpenCL), NPU (APU 550), MLC, ONNX, ncnn: not worth it on this SoC. LiteRT-LM GPU and MNN are the only alternative engines with a plausible prefill win, and neither has published Dimensity-7050-class numbers beating a well-built llama.cpp; both need model conversion.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [import-into-your-agent](docs/import-into-your-agent.md): Import this toolkit into your agent — This repository is a shared toolbox for agents — Muse agents, Claude Code, and any other agent harness — and the humans who work with them. Nothing here is magic: docs that encode working agreements, templates that make state durable, scripts that automate the bookkeeping, and small standalone tools. Import what fits; re-agree the rest with your user.

@@ -13,6 +13,8 @@ metadata:
 - Split into independent streams with disjoint files/areas, each its own git worktree/branch for code; one coordinator integrates and verifies.
 - Multiple projects can advance simultaneously; a user's one-line messages are pace, not disengagement. Use idle capacity for research/planning.
 - Commit in logical chunks along the way when authorized.
+- **No sleep/poll waiting loops**: every wait cycle costs a model iteration re-reading context (measured at 57% of tool time in one audit; see `docs/agent-time-audit.md`). Local wait within the exec yield cap: one long-yield exec, check loop inside the shell. Backgrounded/longer: completion handoff, do other work or end the turn. External/CI: one long-yield exec or a script-hook detector that wakes on completion. State it in every brief; count violations in the post-wave audit.
+- **Hard per-subagent budget cap** (example ~2M raw input tokens lifetime; re-agree the number with the user): spawn gate (never spawn/continue/reuse past the cap — split, shrink, or do it in the coordinator), cap + closed scope + stop-and-checkpoint in every brief, post-wave audit where over-cap is a breach (log root cause, retire agent, shrink next wave). Exceptions only from the user, explicit, per spawn, recorded first. See `docs/lean-context-mode.md` rules 9–10.
 
 ## Organize as waves, milestones, batches
 

@@ -7,6 +7,13 @@ change that makes them.
 
 ## Unreleased
 
+- Agent time audit + waiting rules: `docs/agent-time-audit.md` (audit
+  method — dedupe by call id, root vs child stores, summed vs union
+  time — plus measured findings and spiked wait strategies),
+  lean-context rules 9 (no sleep/poll waiting loops) and 10 (hard
+  per-child budget cap), matching parallel-waves skill bullets, and
+  `scripts/wait_for.py` (stdlib condition waiter: file/cmd/shell/http,
+  exit 0 met / 124 timeout) with tests.
 - `connectors/google-colab/`: tunnel API + hosted MCP client with
   user-owned OAuth setup, scope minimization notes, google.com-domain
   boundary guidance, failure modes, and verified dead routes. Generic
