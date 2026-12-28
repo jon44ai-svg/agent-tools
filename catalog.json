@@ -23,6 +23,13 @@
       "install": "open artifacts/no-nonsense-classifier.html in a browser (single file, offline, no external requests)"
     },
     {
+      "name": "codegraph",
+      "kind": "connector",
+      "path": "connectors/codegraph",
+      "description": "CodeGraph (MIT) indexes a codebase locally — symbols, callers/callees, impact — and answers through its CLI and MCP tools, so agents query structure instead of dumping files into context. This connector makes it a first-class, allowed tool for Muse agents (and usable by general agents): no credential, no network at runtime, telemetry forced off.",
+      "install": "copy connectors/codegraph/ to ~/workspace/custom-connectors/custom.codegraph/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
       "name": "gh-mcp",
       "kind": "connector",
       "path": "connectors/gh-mcp",

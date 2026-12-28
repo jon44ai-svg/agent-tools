@@ -1,0 +1,6 @@
+id: "custom.codegraph"
+title: "CodeGraph (local code intelligence)"
+description: "Index a codebase locally with CodeGraph and query symbols, callers, callees and impact through its CLI/MCP tools. No credential, no network at runtime, telemetry forced off by the helper. Includes Rattle (.rt) support via the linked fork branch until upstream merges it."
+include_in_prompt: true
+require_auth: false
+aliases: ["CodeGraph", "code graph", "code intelligence", "callers", "symbol graph", "Rattle codegraph"]

@@ -1,7 +1,7 @@
 # Connectors
 
 Reusable connector templates for agents that need service access without a
-built-in integration. The credential connectors have two auth modes, same scripts; gh-mcp reuses the github-pat credential via surrogate:
+built-in integration. The credential connectors have two auth modes, same scripts; gh-mcp reuses the github-pat credential via surrogate. The local-tool connectors (codegraph, lean-context) need no credential at all (`require_auth: false`) — their docs carry the permission posture instead: what Muse should allow, what is install-time-only, and what must never be allowed (telemetry hosts):
 
 - **Muse agents**: register the credential through Muse's secure
   connection flow (`credentials.request_api_access`, api_key, bearer header).
@@ -17,6 +17,8 @@ built-in integration. The credential connectors have two auth modes, same script
 | [gh-mcp](gh-mcp/) | Read-only public-GitHub search/read via the pinned raystyle/gh-mcp MCP server: repositories by stars/qualifiers, commits, issues, PRs, files. Authenticated via Secure Vault surrogate (no raw token in env), so `search_code` and higher rate limits work; unauthenticated fallback for general agents |
 | [github-lfs](github-lfs/) | Git LFS batch API upload + download-check; pre-signed hrefs get file bytes with no credential header |
 | [google-colab](google-colab/) | Google Colab tunnel API (list/assign/exec/unassign) + hosted MCP client, user-owned OAuth client; unofficial surface, domain-boundary and dead-route notes included |
+| [codegraph](codegraph/) | Local CodeGraph code intelligence (symbols/callers/impact, CLI+MCP): Muse-allowed with no credential and no runtime network; helper forces `CODEGRAPH_TELEMETRY=0`, telemetry host must never be allowed; Rattle (.rt) via fork branch until upstream merges |
+| [lean-context](lean-context/) | sqz tool-output compression + octocode local RAG in small-model config; offline env baked into the helper, no credentials |
 
 ## Rules that travel with these
 
