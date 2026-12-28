@@ -209,3 +209,8 @@ Adapt them with your own measurements:
 - Uncapped child agents whose scope grows past their brief.
 - Recurring jobs with no early-exit gate and no usage attribution.
 - Reporting usage and task status in the same breath, in every chat.
+- Dumping whole logs/queues instead of compressing tool output, and
+  reading whole repos instead of querying a local index (see
+  `connectors/lean-context/` — sqz compression measured -44–65% on
+  log/git/JSON output; octocode small-model RAG for fuzzy questions,
+  code graph for structure, grep for exact strings).
