@@ -137,6 +137,47 @@ whichever your harness meters. Then compute **cost per completed task**.
   commit SHA is unchanged, exit") and the longest interval that still serves
   the purpose.
 
+### 9. No sleep/poll waiting loops
+
+Waiting is a token cost, not just a time cost: every sleep-check or
+process-poll cycle is a model iteration that re-reads context. In one
+measured audit, waiting loops were 57% of all tool time (see
+[agent-time-audit.md](agent-time-audit.md)).
+
+- Local wait within the exec yield cap: one exec with the yield set
+  at/above the expected duration; any check loop lives inside the shell
+  (e.g. `scripts/wait_for.py`), not in the agent.
+- Backgrounded or longer local work: rely on the completion handoff; do
+  other work or end the turn. Never sleep-check or poll-loop it.
+- External waits (CI, remote jobs): one long-yield exec if the
+  coordinator must stay on it, otherwise a cheap script-hook detector
+  that wakes the agent on completion (public data only — hooks usually
+  have no credentials; mind unauthenticated rate limits).
+- State this rule in every child brief and count violations in the
+  post-wave audit like a budget breach; fresh agents otherwise
+  rediscover sleep-checking.
+
+### 10. Hard per-child budget cap
+
+Batching (rule 1) needs a ceiling, or task size creep eats the saving:
+in the same measured setup, child agents averaged ~2.7M raw input each
+and the ~40% of agents over 2M raw accounted for ~65% of the week's
+spend. Set a hard lifetime cap per child agent (example starting
+point: ~2M raw input tokens — re-agree the number with your user and
+your meter), enforced by:
+
+- a **spawn gate**: never spawn/continue/reuse an agent predicted to
+  exceed the cap — split into phases with written handoffs, shrink
+  scope, or do it in the coordinator, before spawning;
+- **in-brief stop conditions**: cap + closed scope in every brief; if
+  scope grows beyond it, the agent stops, checkpoints, and hands back;
+- **post-wave audit**: any agent over cap is a breach — log root cause,
+  retire the agent, shrink the next wave; repeated breaches mean stop
+  and re-plan. Most harnesses expose no runtime budget/kill switch, so
+  gate + stop conditions + audit is the enforcement;
+- exceptions only from the user, explicit, per spawn, recorded before
+  spawning.
+
 ## Adapting the thresholds
 
 The numbers above are starting points from one measured setup, not constants.
@@ -164,5 +205,7 @@ Adapt them with your own measurements:
 - `cat`-ing whole source files, logs, or queues into context.
 - Parallelism as a status symbol; benchmark runs competing for the same CPU.
 - Re-running green checks for reassurance or report polish.
+- Sleep-check / process-poll waiting loops (each cycle re-reads context).
+- Uncapped child agents whose scope grows past their brief.
 - Recurring jobs with no early-exit gate and no usage attribution.
 - Reporting usage and task status in the same breath, in every chat.
