@@ -7,6 +7,11 @@ change that makes them.
 
 ## Unreleased
 
+- `connectors/lean-context/`: sqz tool-output compression (-44% bench
+  log, -65% git log, -47% JSONL measured 2026-12-28, byte-exact expand)
+  + octocode local RAG in small-model config (bge-small-quantized,
+  reranker off, offline pre-seeded cache; 3/3 fuzzy queries correct),
+  stdlib `bin/lean.py` helper with tests, lean-context anti-pattern.
 - Agent time audit + waiting rules: `docs/agent-time-audit.md` (audit
   method — dedupe by call id, root vs child stores, summed vs union
   time — plus measured findings and spiked wait strategies),

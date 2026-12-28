@@ -44,6 +44,13 @@
       "install": "copy connectors/google-colab/ to ~/workspace/custom-connectors/custom.google-colab/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
     },
     {
+      "name": "lean-context",
+      "kind": "connector",
+      "path": "connectors/lean-context",
+      "description": "Two local tools that keep agent context small instead of dumping files and logs into the model. Spiked 2026-12-28 on real files; numbers below are that spike's measurements, re-verify on your own corpus.",
+      "install": "copy connectors/lean-context/ to ~/workspace/custom-connectors/custom.lean-context/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
       "name": "agent-time-audit",
       "kind": "doc",
       "path": "docs/agent-time-audit.md",
