@@ -51,6 +51,8 @@
 
 ## connectors
 
+- [gh-mcp](connectors/gh-mcp): Wraps raystyle/gh-mcp, a read-only MCP server (stdio) that searches public GitHub repositories, code, commits, issues and pull requests, and reads files, issues, PRs and commits. Stars are first-class: search_repositories takes GitHub qualifiers (stars:>500, language:, topic:) and sort: "stars". It cannot write to GitHub, star/unstar, or see private repositories — pair it with the github-pat connector for writes.
+  Install: copy connectors/gh-mcp/ to ~/workspace/custom-connectors/custom.gh-mcp/ (Muse) and register the credential via the secure connection flow; see connectors/README.md
 - [github-lfs](connectors/github-lfs): Uploads and checks Git LFS objects through the LFS batch API on github.com, authenticated with the same fine-grained PAT as github-pat (Contents read/write on the target repo).
   Install: copy connectors/github-lfs/ to ~/workspace/custom-connectors/custom.github-lfs/ (Muse) and register the credential via the secure connection flow; see connectors/README.md
 - [github-pat](connectors/github-pat): Connects an agent to the GitHub REST API (api.github.com only) with a fine-grained personal access token, for pushing branches and creating pull requests when no built-in GitHub connector is available.

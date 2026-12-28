@@ -12,7 +12,7 @@ your own user.
 | Path | What | Start here |
 |---|---|---|
 | `skills/` | 20 agent skills (plan/grill with defaults, parallel waves + Bayesian estimation, felt-first iteration, benchmark truth, live-deploy version truth, CI parity, Termux on-device + native deps, ephemeral remote compute, long-job heartbeat, model routing, repo cloning, UI color audit, and more) | [skills/README.md](skills/README.md) |
-| `connectors/` | GitHub PAT + Git LFS + Google Colab connector templates (Muse secure-vault surrogate or env token), incl. SHA-exact branch push, release publishing, Colab tunnel/MCP with domain-boundary notes | [connectors/README.md](connectors/README.md) |
+| `connectors/` | GitHub PAT + Git LFS + Google Colab + gh-mcp connector templates (Muse secure-vault surrogate or env token; gh-mcp needs none), incl. SHA-exact branch push, release publishing, Colab tunnel/MCP with domain-boundary notes, read-only public GitHub search by stars | [connectors/README.md](connectors/README.md) |
 | `scripts/` | Stdlib-only Python: `secret_scan.py`, `estimate.py` (Bayesian lognormal durations), `kanban.py` (JSONL board), `contrast.py` (WCAG), `install.py`, `validate_repo.py`, `build_catalog.py`; plus Termux zsh helpers (run-latest, resume-download) and `uv-audit.sh` | [scripts/README.md](scripts/README.md) |
 | `mcp/` | Dependency-free MCP server (stdio), 9 tools: secret-scan, estimate predict/record/stats, kanban count/next-id/check-refill, grill template, contrast check | [mcp/README.md](mcp/README.md) |
 | `docs/` | Lean context mode, queue/kanban rules, verification gates, Termux native deps, warm incremental builds, dated research snapshots, how to import all this into your agent | [docs/README.md](docs/README.md) |

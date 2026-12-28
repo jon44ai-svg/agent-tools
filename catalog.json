@@ -16,6 +16,13 @@
       "install": "open artifacts/no-nonsense-classifier.html in a browser (single file, offline, no external requests)"
     },
     {
+      "name": "gh-mcp",
+      "kind": "connector",
+      "path": "connectors/gh-mcp",
+      "description": "Wraps raystyle/gh-mcp, a read-only MCP server (stdio) that searches public GitHub repositories, code, commits, issues and pull requests, and reads files, issues, PRs and commits. Stars are first-class: search_repositories takes GitHub qualifiers (stars:>500, language:, topic:) and sort: \"stars\". It cannot write to GitHub, star/unstar, or see private repositories — pair it with the github-pat connector for writes.",
+      "install": "copy connectors/gh-mcp/ to ~/workspace/custom-connectors/custom.gh-mcp/ (Muse) and register the credential via the secure connection flow; see connectors/README.md"
+    },
+    {
       "name": "github-lfs",
       "kind": "connector",
       "path": "connectors/github-lfs",

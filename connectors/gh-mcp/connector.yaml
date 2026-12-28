@@ -1,0 +1,6 @@
+id: "custom.gh-mcp"
+title: "gh-mcp (GitHub public search)"
+description: "Search public GitHub repositories by stars and other qualifiers, plus code, commits, issues and PRs, and read files/issues/PRs/commits through the local read-only gh-mcp MCP server."
+include_in_prompt: true
+require_auth: false
+aliases: ["GitHub stars", "gh-mcp", "GitHub public search", "search GitHub by stars"]
