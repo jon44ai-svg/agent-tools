@@ -16,5 +16,6 @@ they are the mechanism, not decoration.
 | [termux-idempotent-installer.zsh](termux-idempotent-installer.zsh) | Termux installer template: cache-check/retry/wake-lock/step headers, package lists as args/env (see docs/termux-python-native-deps.md) |
 | [termux-gradle-build.sh](termux-gradle-build.sh) | Termux Gradle build skeleton: noexec refusal, wake-lock, single-build lock, heap env, warm-path markers, versioned APK name |
 | [termux-setup-changelog.md](termux-setup-changelog.md) | Format for a Termux environment changelog (Python/uv, packages, env changes, verified-by) |
+| [codegraph-sharded-tests.yml](codegraph-sharded-tests.yml) | Fork-only GitHub Actions workflow: full CodeGraph vitest suite sharded 8 ways (telemetry off) when upstream has no PR CI |
 | [kanban-items.example.jsonl](kanban-items.example.jsonl) | Example append-only kanban items (last line per id wins) |
 | [kanban-events.example.jsonl](kanban-events.example.jsonl) | Example append-only kanban events log |

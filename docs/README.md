@@ -17,6 +17,7 @@ under `research/` are dated — re-verify before relying on them.
 | [UNVERIFIED.md](UNVERIFIED.md) | Index of unverified surfaces: claim, evidence, and the recipe that would verify each |
 | [termux-python-native-deps.md](termux-python-native-deps.md) | Python native deps in Termux/Android: no PyPI Android wheels for torch/onnxruntime → Termux packages + uv `--system-site-packages` + `--no-deps` one-by-one, TUR wheels, stubs, failure table |
 | [warm-incremental-builds.md](warm-incremental-builds.md) | Warm incremental builds on a phone/slow builder: persistent tree, changed-files-only sync, gated warm path, verify-from-log checklist |
+| [codegraph-rattle.md](codegraph-rattle.md) | Worked solution: real Rattle (.rt) support for CodeGraph — remap-baseline measurement, grammar/wasm pins + rebuild recipe, extractor semantics, corpus recall evidence, sharded full-suite verification, known gaps |
 
 ## Research snapshots (dated, re-verify)
 

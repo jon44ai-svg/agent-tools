@@ -16,6 +16,21 @@ current ECC license and attribution requirements at its upstream source
 and comply with them; this notice does not grant rights beyond what the
 upstream license allows.
 
+## CodeGraph / tree-sitter-rattle (referenced, not included)
+
+`docs/codegraph-rattle.md` and `skills/codegraph-language-support/`
+describe adding Rattle support to
+[CodeGraph](https://github.com/colbymchenry/codegraph) (MIT, Copyright
+(c) 2026 Colby Mchenry) using
+[tree-sitter-rattle](https://github.com/IVRZ-da/tree-sitter-rattle)
+(MIT; fork of tree-sitter-rust, Copyright (c) 2017 Maxim Sokolov; Rattle
+fork Copyright (c) 2026 Johannes Lettner / ivory.green; its NOTICE
+records Apache-2.0 language-reference material, Copyright 2026
+Anthropic PBC, ideas only, no code copied). No CodeGraph or grammar code
+or binaries are included in this repository — only pins, hashes, the
+rebuild recipe, and verification evidence; the code lives upstream/in
+the linked PR.
+
 ## APCA (not included)
 
 Some colour-contrast guidance in this toolbox references WCAG 2 contrast
