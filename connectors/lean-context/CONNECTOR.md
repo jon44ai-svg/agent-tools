@@ -7,7 +7,10 @@ are that spike's measurements, re-verify on your own corpus.
 ## sqz — compress tool output
 
 [sqz](https://github.com/ojuschugh1/sqz) (Rust, Apache-2.0, zero
-telemetry, offline, deterministic). Install: `uv tool install sqz`.
+telemetry, offline, deterministic). Pinned **2.2.0**: prebuilt
+`sqz-v2.2.0-x86_64-unknown-linux-musl.tar.gz` from GitHub releases
+(6,328,530 B, sha256 `2b05ca3027f42312bc8f2addd9cc99468512a3a9c229e885e13e362c3546a7fe`)
+into `~/.local/bin/sqz`, or `uv tool install sqz==2.2.0`.
 
 Measured first-pass reductions (`sqz compress --verify`):
 bench log **-44%** tokens, `git log --stat` **-65%**, JSONL queue
