@@ -1,0 +1,6 @@
+id: "custom.lean-context"
+title: "lean-context (sqz + octocode)"
+description: "Compress tool output with sqz and search code/docs locally with octocode in small-model config. No credential, offline at runtime."
+include_in_prompt: true
+require_auth: false
+aliases: ["lean context", "sqz", "octocode", "compress tool output"]

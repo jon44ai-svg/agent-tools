@@ -7,6 +7,10 @@ change that makes them.
 
 ## Unreleased
 
+- `connectors/lean-context/connector.yaml`: Muse catalog entry
+  (`require_auth: false`) — without it Muse connector search reports a
+  catalog error for the installed connector.
+
 - `connectors/codegraph/`: CodeGraph as a Muse-allowed local connector
   (`connector.yaml`, `require_auth: false`, no credential flow) with the
   permission posture written down — local execution allowed, install-time
