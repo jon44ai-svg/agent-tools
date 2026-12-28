@@ -7,6 +7,15 @@ change that makes them.
 
 ## Unreleased
 
+- CodeGraph language support, shared as a worked solution:
+  `skills/codegraph-language-support/` (23 skills total; measure the
+  extension-remap baseline, pin grammar/wasm reproducibly, telemetry
+  off, corpus recall, fork-Actions suite sharding),
+  `docs/codegraph-rattle.md` (Rattle `.rt` pins, rebuild recipe,
+  extractor semantics, 100% corpus recall evidence, upstream PR
+  colbymchenry/codegraph#3929 status, known gaps), and
+  `templates/codegraph-sharded-tests.yml`.
+
 - Unverified layer, labelled as such: `docs/UNVERIFIED.md` index +
   per-item claim/evidence/verify recipes (APCA MCP routes, Colab narrow
   scopes, Termux on-device, large-file transfer, plugin packaging,

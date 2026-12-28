@@ -1,0 +1,46 @@
+# Fork-only full-suite verification for a CodeGraph language PR, sharded
+# across Actions jobs. Use when upstream has no PR CI and the full vitest
+# suite (1,000+ test files) is too slow on your machine.
+#
+# Copy to .github/workflows/ on your FORK's default branch only — it must
+# not be part of the upstream PR. Replace the ref, Node version, and shard
+# count; keep telemetry off. Proven on the Rattle (.rt) PR
+# (colbymchenry/codegraph#3929): 8/8 shards green, each ~3-5.5 min.
+# Background: docs/codegraph-rattle.md and the codegraph-language-support
+# skill in jon44ai-svg/agent-tools.
+
+name: codegraph-full-suite-sharded
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/codegraph-sharded-tests.yml'
+
+permissions:
+  contents: read
+
+env:
+  CODEGRAPH_TELEMETRY: '0'
+
+jobs:
+  shard:
+    name: shard ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: rattle-language # <-- your PR branch on the fork
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22 # <-- match the repo's engines/CI
+          cache: npm
+      - run: npm ci
+      - name: Vitest shard ${{ matrix.shard }}/8
+        run: npx vitest run --shard=${{ matrix.shard }}/8

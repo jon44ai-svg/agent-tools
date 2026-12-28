@@ -28,6 +28,7 @@ Reusable agent skills: short, trigger-first playbooks (`SKILL.md` with `name` + 
 | [termux-python-native-deps](termux-python-native-deps/SKILL.md) | Python ML/audio dependencies in Termux | No PyPI Android wheels: Termux packages + uv system-site venv, `--no-deps` one-by-one, stubbing, no phone source compiles |
 | [multi-agent-coordination](multi-agent-coordination/SKILL.md) | Several agents share one board/repo/queue; handoffs and relayed questions | Claim-first rows, never edit others' claims, fresh superseding handoff packets, ground-truth relay answers, reconcile on publish |
 | [hypothesis-driven-experiments](hypothesis-driven-experiments/SKILL.md) | Benchmarks/experiments/spikes whose result decides something | Pre-register ## Hypotheses with pass lines, ## Hypotheses checked after, failed hypothesis is a finding, not done without the checked section |
+| [codegraph-language-support](codegraph-language-support/SKILL.md) | CodeGraph cannot index a language; adding a tree-sitter language/extractor | Measure the extension-remap baseline first, pin grammar + wasm reproducibly, telemetry off, corpus recall vs ground truth, shard the full suite in fork Actions when upstream has no PR CI |
 
 ## Install
 
