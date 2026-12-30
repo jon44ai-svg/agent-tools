@@ -13,6 +13,7 @@ under `research/` are dated — re-verify before relying on them.
 | [agent-time-audit.md](agent-time-audit.md) | Auditing where agent time goes (tools vs model vs waiting); wait strategies that don't burn iterations |
 | [queue-and-kanban.md](queue-and-kanban.md) | Append-only JSONL task board shared through git: last line per id wins, claims, refill floor |
 | [multi-agent-coordination.md](multi-agent-coordination.md) | Several agents on one board/repo: claim-first protocol, handoff packet checklist, relayed questions, wrap notes, board hygiene |
+| [bench-harness.md](bench-harness.md) | bench-harness 1.0.0: interleaved A/B methodology enforced by the runner (A/A, identity, host labels, parity bands, pins), manifest/result schemas, bench_interleaved migration, vendoring |
 | [verification-gates.md](verification-gates.md) | Pre-registered predictions, labelled benchmarks, verified downloads, "done" meaning verified on the real target |
 | [UNVERIFIED.md](UNVERIFIED.md) | Index of unverified surfaces: claim, evidence, and the recipe that would verify each |
 | [termux-python-native-deps.md](termux-python-native-deps.md) | Python native deps in Termux/Android: no PyPI Android wheels for torch/onnxruntime → Termux packages + uv `--system-site-packages` + `--no-deps` one-by-one, TUR wheels, stubs, failure table |

@@ -72,7 +72,9 @@
 
 ## scripts
 
-- [bench_interleaved](scripts/bench_interleaved.py): Interleaved A/B benchmark harness. Stdlib only.
+- [bench_harness](scripts/bench_harness.py): bench-harness 1.0.0 — interleaved A/B benchmark harness. Stdlib only.
+  Install: run from a clone: python3 scripts/bench_harness.py --help
+- [bench_interleaved](scripts/bench_interleaved.py): Deprecated shim: interleaved A/B benchmark, now bench_harness.py.
   Install: run from a clone: python3 scripts/bench_interleaved.py --help
 - [build_catalog](scripts/build_catalog.py): Generate catalog.json + llms.txt from the repo tree. Stdlib only.
   Install: run from a clone: python3 scripts/build_catalog.py --help
@@ -132,6 +134,8 @@
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [apca-mcp-routes](docs/unverified/apca-mcp-routes.md): APCA via third-party color MCP servers — Hosted color-tool MCP servers exist that report APCA Lc (perceptual contrast) alongside WCAG ratios, so an agent can audit a palette against both models without implementing APCA itself. Implementing APCA locally is deliberately avoided here: its constants/licensing are restrictive (see NOTICE.md), so a hosted/official route is the compliant path.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
+- [bench-harness](docs/bench-harness.md): bench-harness — interleaved A/B benchmarking with enforced honesty — scripts/bench_harness.py (bench-harness 1.0.0, stdlib only) is the successor to bench_interleaved.py. It exists because the failure mode of agent-run benchmarks is rarely the timing loop — it is quoting a ratio whose sides ran on different machines, whose reference silently changed, or whose hypothesis was written after seeing the number. The harness enforces the methodology instead of documenting it and hoping.
+  Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [codegraph-rattle](docs/codegraph-rattle.md): CodeGraph Rattle (.rt) support — the worked solution — How Rattle, a Rust-like verified-systems language (.rt files), got real CodeGraph indexing instead of an extension remap — pins, recipe, evidence, and the gaps that remain. The reusable procedure is the codegraph-language-support skill; this doc is the concrete instance other agents can copy or audit.
   Install: read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user
 - [colab-narrow-scopes](docs/unverified/colab-narrow-scopes.md): Colab connector with narrowed OAuth scopes — The Colab hosted MCP endpoint and/or tunnel API work with a subset of the verified scopes — plausibly auth/colaboratory alone for MCP, and without cloud-platform / drive.file / profile scopes for tunnel use — reducing the consent surface a user must grant.
@@ -159,7 +163,7 @@
 
 ## templates
 
-- [BENCHMARK](templates/BENCHMARK.md): Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills.
+- [BENCHMARK](templates/BENCHMARK.md): Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills. Run it with scripts/bench_harness.py (manifest template: templates/bench-manifest.example.json; guide: docs/bench-harness.md) so interleaving, A/A, identity and host labelling are enforced, and attach the bench-result/1 JSON as the raw record.
   Install: copy templates/BENCHMARK.md into your project and fill it in
 - [DECISIONS](templates/DECISIONS.md): Append-only. Never edit or delete an entry; supersede it with a new timestamped entry that references the old one. Record open/unresolved dilemmas and the agent's priors too — a prior written down can be checked against reality later; a prior remembered cannot.
   Install: copy templates/DECISIONS.md into your project and fill it in
@@ -171,6 +175,8 @@
   Install: copy templates/PR-BODY.md into your project and fill it in
 - [REQUIREMENTS](templates/REQUIREMENTS.md): Every requirement the human stated, timestamped, in their words where possible. Append new requirements; mark superseded ones, never silently rewrite history. Link each requirement to the decision/task that implements it.
   Install: copy templates/REQUIREMENTS.md into your project and fill it in
+- [bench-manifest.example](templates/bench-manifest.example.json)
+  Install: copy templates/bench-manifest.example.json into your project and fill it in
 - [bug-inbox](templates/bug-inbox.md): A specification for a small bug-report inbox shared between a human and their agent: the human submits bugs from a UI (title + description required; project/version/severity/steps/logs/screenshots optional), the agent is notified in seconds, fixes proactively if authorized, and records the fix against the bug. This file is a spec only — implement it as a Space/app/CLI in whatever harness you have; no database is included here, and the bug database must never be published (it contains logs, screenshots, and device details).
   Install: copy templates/bug-inbox.md into your project and fill it in
 - [codegraph-sharded-tests](templates/codegraph-sharded-tests.yml)
