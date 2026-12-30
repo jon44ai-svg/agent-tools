@@ -1,0 +1,118 @@
+{
+    "baseline": "shipped",
+    "hypotheses": "bench-notes.md",
+    "identity": {
+        "require_equal_gen_sha": true
+    },
+    "machine": "[VM t1]",
+    "name": "example-candidate-vs-shipped",
+    "parity_bands": [
+        {
+            "centre": 1.0,
+            "denominator": "shipped",
+            "host": "<host slug the band was measured on>",
+            "metric": "pp",
+            "numerator": "candidate",
+            "provenance": "<where the centre came from; delete this band if unused>",
+            "tolerance": 0.03
+        }
+    ],
+    "promotion": {
+        "aa_tolerance": 0.02,
+        "min_median_ratio": 1.03
+    },
+    "rounds": 9,
+    "schema": "bench-manifest/1",
+    "shapes": [
+        {
+            "depth": 0,
+            "metric": "pp",
+            "name": "pp128-pp",
+            "pp": 128,
+            "tg": 128,
+            "threads": 1
+        },
+        {
+            "depth": 0,
+            "metric": "tg",
+            "name": "pp128-tg",
+            "pp": 128,
+            "tg": 128,
+            "threads": 1
+        }
+    ],
+    "targets": [
+        {
+            "adapter": "tokps",
+            "command": [
+                "./engine-shipped",
+                "--pp",
+                "{pp}",
+                "--tg",
+                "{tg}",
+                "--threads",
+                "{threads}"
+            ],
+            "identity": {
+                "expect_gen_sha": "<identity hash>",
+                "output_contains": "<expected text>"
+            },
+            "name": "shipped",
+            "parse_regex_by_metric": {
+                "pp": "prefill_tok_s=(?P<value>[0-9.]+)",
+                "tg": "decode_tok_s=(?P<value>[0-9.]+)"
+            },
+            "pins": {
+                "compiler": "<pin>",
+                "model_sha256": "<sha256>",
+                "source_sha": "<git sha>"
+            }
+        },
+        {
+            "adapter": "tokps",
+            "command": [
+                "./engine-candidate",
+                "--pp",
+                "{pp}",
+                "--tg",
+                "{tg}",
+                "--threads",
+                "{threads}"
+            ],
+            "identity": {
+                "expect_gen_sha": "<identity hash>",
+                "output_contains": "<expected text>"
+            },
+            "name": "candidate",
+            "parse_regex_by_metric": {
+                "pp": "prefill_tok_s=(?P<value>[0-9.]+)",
+                "tg": "decode_tok_s=(?P<value>[0-9.]+)"
+            },
+            "pins": {
+                "model_sha256": "<sha256>",
+                "source_sha": "<git sha>"
+            }
+        },
+        {
+            "adapter": "ggml",
+            "command": [
+                "llama-bench",
+                "-m",
+                "model.gguf",
+                "-p",
+                "{pp}",
+                "-n",
+                "{tg}",
+                "-t",
+                "{threads}"
+            ],
+            "gate": false,
+            "name": "reference",
+            "pins": {
+                "reference_build": "<pinned build id>"
+            }
+        }
+    ],
+    "timeout_s": 600,
+    "warmup": 1
+}

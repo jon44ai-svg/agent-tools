@@ -93,6 +93,13 @@
       "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
     },
     {
+      "name": "bench-harness",
+      "kind": "doc",
+      "path": "docs/bench-harness.md",
+      "description": "bench-harness — interleaved A/B benchmarking with enforced honesty — scripts/bench_harness.py (bench-harness 1.0.0, stdlib only) is the successor to bench_interleaved.py. It exists because the failure mode of agent-run benchmarks is rarely the timing loop — it is quoting a ratio whose sides ran on different machines, whose reference silently changed, or whose hypothesis was written after seeing the number. The harness enforces the methodology instead of documenting it and hoping.",
+      "install": "read in place; copy the rules you adopt into your agent's instructions and re-agree preference-shaped parts with your user"
+    },
+    {
       "name": "codegraph-rattle",
       "kind": "doc",
       "path": "docs/codegraph-rattle.md",
@@ -254,10 +261,17 @@
       "install": "python3 mcp/agent_tools_mcp.py  # stdio MCP server; see mcp/README.md"
     },
     {
+      "name": "bench_harness",
+      "kind": "script",
+      "path": "scripts/bench_harness.py",
+      "description": "bench-harness 1.0.0 — interleaved A/B benchmark harness. Stdlib only.",
+      "install": "run from a clone: python3 scripts/bench_harness.py --help"
+    },
+    {
       "name": "bench_interleaved",
       "kind": "script",
       "path": "scripts/bench_interleaved.py",
-      "description": "Interleaved A/B benchmark harness. Stdlib only.",
+      "description": "Deprecated shim: interleaved A/B benchmark, now bench_harness.py.",
       "install": "run from a clone: python3 scripts/bench_interleaved.py --help"
     },
     {
@@ -502,7 +516,7 @@
       "name": "BENCHMARK",
       "kind": "template",
       "path": "templates/BENCHMARK.md",
-      "description": "Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills.",
+      "description": "Copy-and-fill experiment record. The Hypotheses section is written before the run and never edited afterwards; results go in Hypotheses checked. A benchmark row is not done without the checked section. See the hypothesis-driven-experiments and benchmark-comparison-truth skills. Run it with scripts/bench_harness.py (manifest template: templates/bench-manifest.example.json; guide: docs/bench-harness.md) so interleaving, A/A, identity and host labelling are enforced, and attach the bench-result/1 JSON as the raw record.",
       "install": "copy templates/BENCHMARK.md into your project and fill it in"
     },
     {
@@ -539,6 +553,13 @@
       "path": "templates/REQUIREMENTS.md",
       "description": "Every requirement the human stated, timestamped, in their words where possible. Append new requirements; mark superseded ones, never silently rewrite history. Link each requirement to the decision/task that implements it.",
       "install": "copy templates/REQUIREMENTS.md into your project and fill it in"
+    },
+    {
+      "name": "bench-manifest.example",
+      "kind": "template",
+      "path": "templates/bench-manifest.example.json",
+      "description": "",
+      "install": "copy templates/bench-manifest.example.json into your project and fill it in"
     },
     {
       "name": "bug-inbox",

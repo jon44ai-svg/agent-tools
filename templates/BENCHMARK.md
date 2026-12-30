@@ -4,7 +4,11 @@ Copy-and-fill experiment record. The Hypotheses section is written
 **before** the run and never edited afterwards; results go in
 Hypotheses checked. A benchmark row is not done without the checked
 section. See the `hypothesis-driven-experiments` and
-`benchmark-comparison-truth` skills.
+`benchmark-comparison-truth` skills. Run it with
+`scripts/bench_harness.py` (manifest template:
+`templates/bench-manifest.example.json`; guide: `docs/bench-harness.md`)
+so interleaving, A/A, identity and host labelling are enforced, and
+attach the `bench-result/1` JSON as the raw record.
 
 ## Question
 

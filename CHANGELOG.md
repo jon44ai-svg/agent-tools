@@ -7,6 +7,20 @@ change that makes them.
 
 ## Unreleased
 
+- **bench-harness 1.0.0**: `scripts/bench_harness.py` succeeds
+  `bench_interleaved.py` (now a thin compatibility shim; its CLI/API
+  keep working, translated onto the new core). Manifest in
+  (`bench-manifest/1`), self-describing result out (`bench-result/1`
+  with `harness_version`): interleaved rotated rounds, A/A control,
+  paired ratios, identity gates before speed verdicts, host-CPU slug
+  stamped into the machine label with cross-host/unknown-host refusal,
+  pre-registered hypotheses enforced, host-scoped parity bands, and
+  source/.text pin classes (exact/path-only/code-mismatch/…). Adapters
+  are external-command parse presets (generic/tokps/ggml); guide in
+  `docs/bench-harness.md`, manifest template in
+  `templates/bench-manifest.example.json`, 28 harness tests ported and
+  adapted (legacy compat covered by the unchanged bench_warm suite).
+
 - `connectors/lean-context/connector.yaml`: Muse catalog entry
   (`require_auth: false`) — without it Muse connector search reports a
   catalog error for the installed connector.

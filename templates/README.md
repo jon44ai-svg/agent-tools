@@ -12,6 +12,7 @@ they are the mechanism, not decoration.
 | [HANDOFF.md](HANDOFF.md) | Agent-to-agent handoff: facts and pointers so the receiver need not re-explore |
 | [PR-BODY.md](PR-BODY.md) | Pull-request body: what/why, prediction vs actual, verification, remainder |
 | [BENCHMARK.md](BENCHMARK.md) | Experiment record: pre-registered Hypotheses with pass lines, paired-run table, Hypotheses checked verdicts |
+| [bench-manifest.example.json](bench-manifest.example.json) | bench-harness manifest: targets/pins/identity/shapes/parity band (see docs/bench-harness.md) |
 | [bug-inbox.md](bug-inbox.md) | Spec for a human↔agent bug inbox: schema, agent actions with status/project/since filters, notify-with-retry; never publish the DB |
 | [termux-idempotent-installer.zsh](termux-idempotent-installer.zsh) | Termux installer template: cache-check/retry/wake-lock/step headers, package lists as args/env (see docs/termux-python-native-deps.md) |
 | [termux-gradle-build.sh](termux-gradle-build.sh) | Termux Gradle build skeleton: noexec refusal, wake-lock, single-build lock, heap env, warm-path markers, versioned APK name |
